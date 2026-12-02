@@ -1,0 +1,49 @@
+// Sync state: online/offline, how many changes wait in the outbox, and the sync routine.
+import { liveQuery } from 'dexie';
+import { db } from '../../db/db';
+import { syncCatalog } from '../../services/catalog.service';
+import { flushOutbox } from '../../services/outbox.service';
+import { auth } from '../auth/auth.store.svelte';
+
+class SyncStore {
+  online = $state(navigator.onLine);
+  pending = $state(0);
+  failed = $state(0);
+  syncing = $state(false);
+
+  /** Starts listeners. Call once after login. */
+  start(): void {
+    liveQuery(() => db.outbox.toArray()).subscribe((items) => {
+      this.pending = items.filter((i) => i.status === 'pending').length;
+      this.failed = items.filter((i) => i.status === 'failed').length;
+    });
+    const trigger = () => void this.syncNow();
+    window.addEventListener('online', () => {
+      this.online = true;
+      trigger();
+    });
+    window.addEventListener('offline', () => (this.online = false));
+    window.addEventListener('focus', trigger);
+    document.addEventListener(
+      'visibilitychange',
+      () => document.visibilityState === 'visible' && trigger(),
+    );
+    trigger();
+  }
+
+  /** Sends queued changes, then pulls the latest catalog. Safe to call at any time. */
+  async syncNow(): Promise<void> {
+    if (this.syncing || !auth.token || !navigator.onLine) return;
+    this.syncing = true;
+    try {
+      const outcome = await flushOutbox();
+      if (!outcome.stopped) await syncCatalog();
+    } catch {
+      // Offline or server hiccup: the outbox keeps everything, we retry on the next trigger.
+    } finally {
+      this.syncing = false;
+    }
+  }
+}
+
+export const sync = new SyncStore();

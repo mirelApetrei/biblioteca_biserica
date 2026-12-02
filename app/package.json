@@ -1,0 +1,34 @@
+{
+  "name": "@librarie/app",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "icons": "node scripts/make-icons.mjs",
+    "typecheck": "svelte-check --tsconfig ./tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@librarie/shared": "*",
+    "barcode-detector": "3.2.4",
+    "dexie": "4.4.7",
+    "valibot": "1.5.0",
+    "zxing-wasm": "3.1.7"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "7.3.1",
+    "@testing-library/svelte": "5.4.2",
+    "@types/node": "22.19.17",
+    "fake-indexeddb": "6.2.8",
+    "jsdom": "31.0.1",
+    "svelte": "5.57.3",
+    "svelte-check": "4.7.8",
+    "vite": "8.3.8",
+    "vite-plugin-pwa": "2.0.0",
+    "workbox-build": "7.4.1",
+    "workbox-window": "7.4.1"
+  }
+}

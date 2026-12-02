@@ -1,0 +1,26 @@
+# Runs on every push and pull request: lint, type check, unit tests, build, secret scan.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - name: Make sure no secret ended up in the built app
+        run: |
+          if grep -rEq "pat[A-Za-z0-9]{14}\.[a-f0-9]{64}|AIRTABLE_PAT|JWT_SECRET" app/dist; then
+            echo "A secret-looking value was found in app/dist"; exit 1
+          fi

@@ -1,0 +1,16 @@
+# Copy to .dev.vars for local development (`npm run dev -w worker`).
+# In production set each one with: npx wrangler secret put NAME
+# NEVER commit the real .dev.vars file (it is in .gitignore).
+
+# Airtable Personal Access Token: scopes data.records:read + data.records:write, one base only.
+AIRTABLE_PAT=patXXXXXXXXXXXXXX.XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+# The base id from the Airtable URL (starts with "app").
+AIRTABLE_BASE_ID=appXXXXXXXXXXXXXX
+# Random string used to sign login tokens, e.g. `openssl rand -base64 32`.
+JWT_SECRET=change-me-to-a-long-random-string
+# Optional Google Books API key (fallback metadata source).
+GOOGLE_BOOKS_KEY=
+# JSON list of staff made with `npm run hash-pin -w worker -- "Name" 123456 admin`.
+STAFF=[{"name":"Mirel","role":"admin","salt":"...","pinHash":"..."}]
+# Local-only overrides of wrangler.toml [vars]:
+ALLOWED_ORIGINS=http://localhost:5173
