@@ -1,28 +1,49 @@
-// POST /auth/login (name + PIN -> token) and GET /auth/staff (names for the login picker).
-import { type LoginResponse, LoginSchema } from '@librarie/shared';
+// Login with a code sent by email: POST /auth/request-code, POST /auth/verify-code, GET /auth/me.
+import { type LoginResponse, RequestCodeSchema, VerifyCodeSchema } from '@librarie/shared';
 import { Hono } from 'hono';
 import type { AppEnv } from '../env';
 import { AppError } from '../lib/errors';
 import { signSession } from '../lib/session';
 import { parseOrThrow } from '../lib/validate';
+import { requireAuth } from '../middleware/auth';
 import { jsonLimit } from '../middleware/body-limit';
-import { assertNotLocked, clearFailures, recordFailure } from '../services/login-throttle';
-import { authenticate, parseStaff } from '../services/staff';
+import { loginGate } from '../services/login-gate';
+import { sendMail } from '../services/mailer';
+import { findUser } from '../services/users';
+
+const codeMail = (to: string, code: string) => ({
+  to,
+  subject: `${code} este codul tău pentru Librăria`,
+  text: `Codul tău de intrare în Librăria este: ${code}\n\nEste valabil 10 minute. Dacă nu ai cerut tu codul, ignoră acest mesaj.`,
+});
 
 export const authRoutes = new Hono<AppEnv>()
-  .get('/staff', (c) => c.json({ names: parseStaff(c.env.STAFF).map((s) => s.name) }))
-  .post('/login', jsonLimit, async (c) => {
-    const body = parseOrThrow(LoginSchema, await c.req.json().catch(() => null));
-    const ip = c.req.header('CF-Connecting-IP') ?? 'unknown';
-    const id = `${body.name.toLowerCase()}|${ip}`;
-    await assertNotLocked(c.env.KV, id);
-    const staff = await authenticate(c.env.STAFF, body.name, body.pin);
-    if (!staff) {
-      await recordFailure(c.env.KV, id);
-      throw new AppError(401, 'bad_credentials');
+  // Unknown emails get the same answer, so the list of users stays private.
+  .post('/request-code', jsonLimit, async (c) => {
+    const { email } = parseOrThrow(RequestCodeSchema, await c.req.json().catch(() => null));
+    if (!(await findUser(c.env, email))) return c.json({ ok: true });
+    const gate = loginGate(c.env.LOGIN_GATE, email);
+    const result = await gate.issue();
+    if (result.status === 'too_many') throw new AppError(429, 'too_many_attempts');
+    if (result.status === 'issued') {
+      try {
+        await sendMail(c.env, codeMail(email, result.code));
+      } catch (error) {
+        await gate.cancel();
+        throw error;
+      }
     }
-    await clearFailures(c.env.KV, id);
-    const user = { name: staff.name, role: staff.role };
-    const response: LoginResponse = { ...user, token: await signSession(user, c.env.JWT_SECRET) };
+    return c.json({ ok: true });
+  })
+  .post('/verify-code', jsonLimit, async (c) => {
+    const { email, code } = parseOrThrow(VerifyCodeSchema, await c.req.json().catch(() => null));
+    const user = await findUser(c.env, email);
+    const result = user ? await loginGate(c.env.LOGIN_GATE, email).verify(code) : null;
+    if (!user || result?.status !== 'ok') throw new AppError(401, 'bad_code');
+    const response: LoginResponse = {
+      ...user,
+      token: await signSession(email, c.env.JWT_SECRET),
+    };
     return c.json(response);
-  });
+  })
+  .get('/me', requireAuth, (c) => c.json(c.get('user')));

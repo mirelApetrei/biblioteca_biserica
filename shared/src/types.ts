@@ -12,7 +12,9 @@ export type MovementType = (typeof MOVEMENT_TYPES)[number];
 export const PAYMENTS = ['Numerar', 'Card', 'Transfer'] as const;
 export type Payment = (typeof PAYMENTS)[number];
 
-export type Role = 'admin' | 'staff';
+/** admin = full access, staff = librarian (read + sell), viewer = read only. */
+export const ROLES = ['admin', 'staff', 'viewer'] as const;
+export type Role = (typeof ROLES)[number];
 export type StockStatus = 'ok' | 'low' | 'out';
 
 export interface Category {
@@ -73,6 +75,7 @@ export interface Snapshot {
 }
 
 export interface SessionUser {
+  email: string;
   name: string;
   role: Role;
 }
@@ -119,3 +122,32 @@ export interface BookCreateResult {
   book: Book | null;
   reason?: string;
 }
+
+export interface ReportSoldLine {
+  bookId: string;
+  title: string;
+  quantity: number;
+  revenue: number;
+}
+
+export interface ReportStockLine {
+  bookId: string;
+  title: string;
+  code: string;
+  stock: number;
+}
+
+/** What was sold between `from` and `to`, plus the stock at the moment of the report. */
+export interface SalesReport {
+  from: string;
+  to: string;
+  sold: ReportSoldLine[];
+  soldCopies: number;
+  revenue: number;
+  outOfStock: ReportStockLine[];
+  inStock: ReportStockLine[];
+  inStockCopies: number;
+}
+
+export const REPORT_PERIODS = ['current', 'previous'] as const;
+export type ReportPeriod = (typeof REPORT_PERIODS)[number];

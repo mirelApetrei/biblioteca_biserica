@@ -51,6 +51,35 @@ export async function recordMovement(book: Book, draft: MovementDraft, now = Dat
   return id;
 }
 
+export interface SaleLine {
+  book: Book;
+  quantity: number;
+}
+
+/** Sells several books together: either all of them are recorded or none. Returns their ids. */
+export function recordSale(
+  lines: SaleLine[],
+  payment: Payment,
+  now = Date.now(),
+): Promise<string[]> {
+  return db.transaction('rw', db.books, db.outbox, async () => {
+    const ids: string[] = [];
+    for (const { book, quantity } of lines) {
+      ids.push(await recordMovement(book, { type: 'Sale', quantity, payment }, now));
+    }
+    return ids;
+  });
+}
+
+/** Cancels a whole sale. False if it was already released to the server. */
+export function undoSale(ids: string[], now = Date.now()): Promise<boolean> {
+  return db.transaction('rw', db.books, db.outbox, async () => {
+    let undone = true;
+    for (const id of ids) undone = (await undoMovement(id, now)) && undone;
+    return undone;
+  });
+}
+
 /** Cancels a movement that has not been released to the server yet. */
 export async function undoMovement(id: string, now = Date.now()): Promise<boolean> {
   return db.transaction('rw', db.books, db.outbox, async () => {

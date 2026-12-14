@@ -1,6 +1,6 @@
 <!-- Renders the toast queue above the bottom navigation. -->
 <script lang="ts">
-  import { dismissToast, toasts } from './toast.svelte';
+  import { dismissToast, toasts } from './toast.store.svelte';
 </script>
 
 <div class="stack" aria-live="polite">

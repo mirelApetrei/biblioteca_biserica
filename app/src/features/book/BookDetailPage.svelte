@@ -10,7 +10,7 @@
   import Card from '../../ui/Card.svelte';
   import EmptyState from '../../ui/EmptyState.svelte';
   import StockBadge from '../../ui/StockBadge.svelte';
-  import { showToast } from '../../ui/toast.svelte';
+  import { showToast } from '../../ui/toast.store.svelte';
   import { auth } from '../auth/auth.store.svelte';
   import { catalog } from '../catalog/catalog.store.svelte';
   import SellSheet from '../sell/SellSheet.svelte';
@@ -58,15 +58,17 @@
         {#if book.location}<dt>{ro.book.location}</dt><dd>{book.location}</dd>{/if}
       </dl>
     </Card>
-    <Button full disabled={!book.active} onclick={() => (mode = 'Sale')}>{ro.book.sell}</Button>
-    <div class="actions">
-      <Button variant="secondary" onclick={() => (mode = 'Restock')}>{ro.book.restock}</Button>
-      <Button variant="secondary" onclick={() => navigate(`/book/${book.id}/edit`)}>{ro.book.edit}</Button>
-      {#if auth.isAdmin}
+    {#if auth.canSell}
+      <Button full disabled={!book.active} onclick={() => (mode = 'Sale')}>{ro.book.sell}</Button>
+    {/if}
+    {#if auth.isAdmin}
+      <div class="actions">
+        <Button variant="secondary" onclick={() => (mode = 'Restock')}>{ro.book.restock}</Button>
+        <Button variant="secondary" onclick={() => navigate(`/book/${book.id}/edit`)}>{ro.book.edit}</Button>
         <Button variant="secondary" onclick={() => (mode = 'Adjustment')}>{ro.book.adjust}</Button>
         <Button variant="ghost" onclick={toggleHidden}>{book.active ? ro.book.hide : ro.book.unhide}</Button>
-      {/if}
-    </div>
+      </div>
+    {/if}
     <h2>{ro.book.history}</h2>
     <MovementList {movements} />
     <SellSheet {book} {mode} onclose={() => (mode = null)} />

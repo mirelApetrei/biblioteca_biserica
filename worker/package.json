@@ -7,8 +7,7 @@
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
     "typecheck": "tsc -p tsconfig.json",
-    "test": "vitest run",
-    "hash-pin": "node scripts/hash-pin.ts"
+    "test": "vitest run"
   },
   "dependencies": {
     "@librarie/shared": "*",

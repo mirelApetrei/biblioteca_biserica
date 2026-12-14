@@ -14,15 +14,26 @@ CONTACT_EMAIL = "you@example.com"
 MONTHLY_CALL_LIMIT = "1000"
 # "r2" or "kv": where cover images are stored.
 IMAGE_STORE = "r2"
+# Monday on which the first two-week report period starts.
+REPORT_START = "2026-12-14"
 
 [[kv_namespaces]]
 binding = "KV"
 id = "REPLACE_WITH_KV_NAMESPACE_ID"
+
+# Login codes and attempt limits (free plan: SQLite-backed Durable Objects).
+[[durable_objects.bindings]]
+name = "LOGIN_GATE"
+class_name = "LoginGate"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["LoginGate"]
 
 [[r2_buckets]]
 binding = "IMAGES"
 bucket_name = "librarie-covers"
 
 [triggers]
-# Daily snapshot refresh at 03:00 UTC.
+# Daily at 03:00 UTC: refresh from Airtable and, every two weeks, email the report.
 crons = ["0 3 * * *"]

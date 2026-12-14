@@ -3,49 +3,38 @@
   import { toIsbn13 } from '@librarie/shared';
   import { ro } from '../../i18n/ro';
   import Button from '../../ui/Button.svelte';
-  import { startCamera, stopCamera } from './camera';
-  import { createDetector, startDetectLoop } from './detect-loop';
+  import CameraView from './CameraView.svelte';
 
   let { onisbn, onclose }: { onisbn: (isbn: string) => void; onclose: () => void } = $props();
 
-  let video: HTMLVideoElement | undefined = $state();
   let message = $state<string>(ro.scan.hint);
   let typed = $state('');
 
+  let done = false;
+
   $effect(() => {
-    if (!video) return;
-    let stream: MediaStream | null = null;
-    let stopLoop = () => {};
-    let alive = true;
     const hide = () => document.visibilityState === 'hidden' && onclose();
     document.addEventListener('visibilitychange', hide);
-    (async () => {
-      try {
-        stream = await startCamera(video);
-        const detector = await createDetector();
-        if (alive && video) stopLoop = startDetectLoop(video, detector, onisbn);
-      } catch {
-        message = ro.scan.cameraDenied;
-      }
-    })();
-    return () => {
-      alive = false;
-      stopLoop();
-      stopCamera(stream);
-      document.removeEventListener('visibilitychange', hide);
-    };
+    return () => document.removeEventListener('visibilitychange', hide);
   });
+
+  /** One book per scan here, even if the camera sees a second barcode while closing. */
+  function found(isbn: string) {
+    if (done) return;
+    done = true;
+    onisbn(isbn);
+  }
 
   function submitTyped(event: SubmitEvent) {
     event.preventDefault();
     const isbn = toIsbn13(typed);
-    if (isbn) onisbn(isbn);
+    if (isbn) found(isbn);
     else message = ro.scan.notIsbn;
   }
 </script>
 
 <div class="overlay" role="dialog" aria-modal="true" aria-label={ro.scan.title}>
-  <video bind:this={video} playsinline muted></video>
+  <CameraView onisbn={found} onfail={() => (message = ro.scan.cameraDenied)} />
   <div class="frame" aria-hidden="true"></div>
   <div class="panel">
     <h2>{ro.scan.title}</h2>
@@ -65,11 +54,6 @@
     z-index: 80;
     background: #000;
     color: #fff;
-  }
-  video {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
   }
   .frame {
     position: absolute;

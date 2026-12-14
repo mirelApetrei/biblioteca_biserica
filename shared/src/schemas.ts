@@ -2,7 +2,7 @@
 // with them; the app uses them to check forms before sending.
 import * as v from 'valibot';
 import { isValidIsbn13, toIsbn13 } from './isbn';
-import { LANGUAGES, META_SOURCES, MOVEMENT_TYPES, PAYMENTS } from './types';
+import { LANGUAGES, META_SOURCES, MOVEMENT_TYPES, PAYMENTS, REPORT_PERIODS } from './types';
 
 const text = (max: number) => v.pipe(v.string(), v.trim(), v.maxLength(max));
 const int = (min: number, max: number) =>
@@ -77,10 +77,18 @@ export const MovementsBodySchema = v.object({
   movements: v.pipe(v.array(MovementInputSchema), v.minLength(1), v.maxLength(10)),
 });
 
-export const LoginSchema = v.object({
-  name: v.pipe(text(60), v.minLength(1)),
-  pin: v.pipe(v.string(), v.regex(/^\d{6,12}$/)),
+const EmailSchema = v.pipe(text(200), v.toLowerCase(), v.email());
+
+/** POST /auth/request-code */
+export const RequestCodeSchema = v.object({ email: EmailSchema });
+
+/** POST /auth/verify-code */
+export const VerifyCodeSchema = v.object({
+  email: EmailSchema,
+  code: v.pipe(v.string(), v.trim(), v.regex(/^\d{6}$/)),
 });
+
+export const ReportPeriodSchema = v.object({ period: v.picklist(REPORT_PERIODS) });
 
 export type CreateBookInput = v.InferOutput<typeof CreateBookSchema>;
 export type UpdateBookInput = v.InferOutput<typeof UpdateBookSchema>;

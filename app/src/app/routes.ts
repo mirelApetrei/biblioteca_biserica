@@ -5,6 +5,8 @@ export type RouteName =
   | 'book'
   | 'bookEdit'
   | 'bookNew'
+  | 'sell'
+  | 'report'
   | 'inventory'
   | 'settings'
   | 'notFound';
@@ -20,6 +22,8 @@ const TABLE: { name: RouteName; pattern: RegExp; keys: string[] }[] = [
   { name: 'bookNew', pattern: /^\/add$/, keys: [] },
   { name: 'bookEdit', pattern: /^\/book\/([^/]+)\/edit$/, keys: ['id'] },
   { name: 'book', pattern: /^\/book\/([^/]+)$/, keys: ['id'] },
+  { name: 'sell', pattern: /^\/sell$/, keys: [] },
+  { name: 'report', pattern: /^\/report$/, keys: [] },
   { name: 'inventory', pattern: /^\/inventory$/, keys: [] },
   { name: 'settings', pattern: /^\/settings$/, keys: [] },
 ];

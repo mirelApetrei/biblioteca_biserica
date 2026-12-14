@@ -5,12 +5,20 @@
   import Button from '../../ui/Button.svelte';
   import EmptyState from '../../ui/EmptyState.svelte';
   import SearchField from '../../ui/SearchField.svelte';
+  import { auth } from '../auth/auth.store.svelte';
+  import { scanner } from '../scan/scanner.svelte';
   import BookGrid from './BookGrid.svelte';
   import FilterBar from './FilterBar.svelte';
   import { catalog } from './catalog.store.svelte';
 </script>
 
 <div class="page">
+  {#if auth.isAdmin}
+    <div class="add">
+      <Button variant="secondary" onclick={() => (scanner.open = true)}>＋ {ro.catalog.scanNew}</Button>
+      <Button variant="ghost" onclick={() => navigate('/add')}>{ro.form.noBarcode}</Button>
+    </div>
+  {/if}
   <SearchField bind:value={catalog.query} placeholder={ro.catalog.searchPlaceholder} />
   <FilterBar />
   <p class="count">{ro.catalog.count(catalog.visible.length)}</p>
@@ -20,9 +28,7 @@
     <EmptyState
       title={ro.catalog.emptyTitle}
       hint={catalog.books.length === 0 ? ro.catalog.emptyCatalog : ro.catalog.emptyHint}
-    >
-      <Button onclick={() => navigate('/add')}>{ro.form.noBarcode}</Button>
-    </EmptyState>
+    />
   {/if}
 </div>
 
@@ -30,6 +36,11 @@
   .page {
     display: grid;
     gap: var(--space-3);
+  }
+  .add {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
   }
   .count {
     margin: 0;

@@ -13,7 +13,12 @@ import { imageServeRoutes, imageUploadRoutes } from './routes/images';
 import { isbnRoutes } from './routes/isbn';
 import { movementRoutes } from './routes/movements';
 import { usageRoutes } from './routes/usage';
+import { LoginGate } from './services/login-gate';
+import { sendDueReport } from './services/report';
 import { refreshSnapshot } from './services/snapshot';
+import { refreshUsers } from './services/users';
+
+export { LoginGate };
 
 /** The HTTP app (exported separately so tests can call `app.request`). */
 export const app = new Hono<AppEnv>()
@@ -30,10 +35,23 @@ export const app = new Hono<AppEnv>()
   .route('/usage', usageRoutes)
   .route('/admin', adminRoutes);
 
+/** Daily cron: refresh catalog and users, then email the report if a period has ended. */
+async function runDaily(env: Env): Promise<void> {
+  const deps = { api: createAirtable(env), kv: env.KV };
+  const steps = [
+    () => refreshSnapshot(deps),
+    () => refreshUsers(env.KV, deps.api),
+    () => sendDueReport(deps, env),
+  ];
+  // Sequential (they share the call counter), and one failure must not stop the others.
+  for (const step of steps) {
+    await step().catch((error: unknown) => console.error('Daily job failed', error));
+  }
+}
+
 export default {
   fetch: app.fetch,
-  /** Daily cron: refresh the snapshot from Airtable. */
   scheduled(_event: ScheduledController, env: Env, ctx: ExecutionContext) {
-    ctx.waitUntil(refreshSnapshot({ api: createAirtable(env), kv: env.KV }));
+    ctx.waitUntil(runDaily(env));
   },
 } satisfies ExportedHandler<Env>;

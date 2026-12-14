@@ -2,7 +2,7 @@
 import { execSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 
-const SKIP = /(^|\/)(package-lock\.json|FILE_INDEX\.md)$|\.png$/;
+const SKIP = /(^|\/)(package-lock\.json|FILE_INDEX\.md)$|\.png$|\.DS_Store$/;
 const files = execSync(
   'find . -type f -not -path "*/node_modules/*" -not -path "*/dist/*" -not -path "*/.wrangler/*" -not -path "./.git/*"',
 )

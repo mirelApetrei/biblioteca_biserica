@@ -1,85 +1,208 @@
 // End-to-end tests of the HTTP layer through Hono's app.request().
-import { describe, expect, it } from 'vitest';
+import type { SessionUser } from '@librarie/shared';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { app } from '../src';
 import type { Env } from '../src/env';
-import { hashPin, PBKDF2_ITERATIONS, randomSalt } from '../src/lib/pbkdf2';
+import { refreshUsers } from '../src/services/users';
+import { createFakeAirtable } from './fake-airtable';
 import { createFakeKv } from './fake-kv';
+import { createFakeLoginGate } from './fake-login-gate';
 
 const ORIGIN = 'https://user.github.io';
+const ADMIN = 'admin@example.com';
+const STAFF = 'ana@example.com';
+const VIEWER = 'pastor@example.com';
+
+const userRow = (Name: string, Email: string, Role: string, Active = true) => ({
+  id: `rec${Name}`,
+  createdTime: '2026-12-01T00:00:00.000Z',
+  fields: { Name, Email, Role, Active },
+});
 
 async function makeEnv(): Promise<Env> {
-  const salt = randomSalt();
-  const staff = [
-    {
-      name: 'Mirel',
-      role: 'admin',
-      salt,
-      pinHash: await hashPin('123456', salt),
-      iterations: PBKDF2_ITERATIONS,
-    },
-  ];
-  return {
+  const env: Env = {
     KV: createFakeKv(),
+    LOGIN_GATE: createFakeLoginGate(),
     AIRTABLE_PAT: 'x',
     AIRTABLE_BASE_ID: 'appX',
     JWT_SECRET: 'test-secret-with-enough-length-1234567890',
-    STAFF: JSON.stringify(staff),
+    ADMIN_EMAIL: 'Admin@Example.com',
+    MAIL_URL: 'https://mail.example.com',
+    MAIL_KEY: 'mail-key',
     ALLOWED_ORIGINS: ORIGIN,
     PUBLIC_BASE_URL: 'https://api.example.com',
     CONTACT_EMAIL: 'a@b.c',
     MONTHLY_CALL_LIMIT: '1000',
     IMAGE_STORE: 'kv',
+    REPORT_START: '2026-12-14',
   };
+  const Users = [
+    userRow('Ana', ' Ana@Example.com ', 'Bibliotecar'),
+    userRow('Pastor', VIEWER, 'Doar citire'),
+    userRow('Fost', 'fost@example.com', 'Admin', false),
+    userRow('Gresit', 'gresit@example.com', 'Altceva'),
+  ];
+  await refreshUsers(env.KV, createFakeAirtable({ Users }));
+  return env;
 }
 
-const login = (env: Env, pin: string) =>
+let mails: { to: string; text: string; key: string }[] = [];
+let mailWorks = true;
+beforeEach(() => {
+  mails = [];
+  mailWorks = true;
+  vi.stubGlobal('fetch', async (url: string, init: RequestInit) => {
+    if (url !== 'https://mail.example.com') throw new Error(`unexpected fetch: ${url}`);
+    if (mailWorks) mails.push(JSON.parse(String(init.body)));
+    return Response.json({ ok: mailWorks });
+  });
+});
+afterEach(() => vi.unstubAllGlobals());
+
+const call = (env: Env, method: string, path: string, body?: unknown, token?: string) =>
   app.request(
-    '/auth/login',
+    path,
     {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Origin: ORIGIN },
-      body: JSON.stringify({ name: 'Mirel', pin }),
+      method,
+      headers: {
+        'Content-Type': 'application/json',
+        Origin: ORIGIN,
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      body: body === undefined ? undefined : JSON.stringify(body),
     },
     env,
   );
 
+const requestCode = (env: Env, email: string) => call(env, 'POST', '/auth/request-code', { email });
+const verifyCode = (env: Env, email: string, code: string) =>
+  call(env, 'POST', '/auth/verify-code', { email, code });
+const lastCode = () => /\d{6}/.exec(mails.at(-1)?.text ?? '')?.[0] ?? '';
+
+async function login(env: Env, email: string) {
+  await requestCode(env, email);
+  const res = await verifyCode(env, email, lastCode());
+  expect(res.status).toBe(200);
+  return (await res.json()) as SessionUser & { token: string };
+}
+
 describe('worker app', () => {
   it('answers /health with CORS for the allowed origin', async () => {
-    const res = await app.request('/health', { headers: { Origin: ORIGIN } }, await makeEnv());
+    const res = await call(await makeEnv(), 'GET', '/health');
     expect(res.status).toBe(200);
     expect(res.headers.get('Access-Control-Allow-Origin')).toBe(ORIGIN);
   });
 
   it('rejects unknown origins', async () => {
-    const res = await app.request(
-      '/health',
-      { headers: { Origin: 'https://evil.com' } },
-      await makeEnv(),
-    );
-    expect(res.status).toBe(403);
+    const init = { headers: { Origin: 'https://evil.com' } };
+    expect((await app.request('/health', init, await makeEnv())).status).toBe(403);
   });
 
   it('requires a token for protected routes', async () => {
-    const res = await app.request('/catalog', {}, await makeEnv());
-    expect(res.status).toBe(401);
+    expect((await call(await makeEnv(), 'GET', '/catalog')).status).toBe(401);
+  });
+});
+
+describe('login by email', () => {
+  it('gives each person the role from the Users table', async () => {
+    const env = await makeEnv();
+    expect(await login(env, ADMIN)).toMatchObject({ email: ADMIN, role: 'admin' });
+    expect(await login(env, 'ANA@example.com')).toMatchObject({ name: 'Ana', role: 'staff' });
+    expect(await login(env, VIEWER)).toMatchObject({ name: 'Pastor', role: 'viewer' });
+    expect(mails[0]).toMatchObject({ to: ADMIN, key: 'mail-key' });
   });
 
-  it('logs in with the right PIN and returns a usable token', async () => {
+  it('answers the same for unknown, inactive or wrongly configured people, without email', async () => {
     const env = await makeEnv();
-    const res = await login(env, '123456');
-    expect(res.status).toBe(200);
-    const { token } = (await res.json()) as { token: string };
-    const usage = await app.request(
-      '/usage',
-      { headers: { Authorization: `Bearer ${token}` } },
-      env,
+    for (const email of ['x@example.com', 'fost@example.com', 'gresit@example.com']) {
+      expect((await requestCode(env, email)).status).toBe(200);
+      expect((await verifyCode(env, email, '123456')).status).toBe(401);
+    }
+    expect(mails).toHaveLength(0);
+  });
+
+  it('refuses a code that belongs to someone else', async () => {
+    const env = await makeEnv();
+    await requestCode(env, STAFF);
+    expect((await verifyCode(env, ADMIN, lastCode())).status).toBe(401);
+  });
+
+  it('reports a failed email and lets the person retry at once', async () => {
+    const env = await makeEnv();
+    mailWorks = false;
+    expect((await requestCode(env, STAFF)).status).toBe(502);
+    mailWorks = true;
+    expect((await requestCode(env, STAFF)).status).toBe(200);
+    expect(mails).toHaveLength(1);
+  });
+
+  it('cuts access as soon as someone is removed from the table', async () => {
+    const env = await makeEnv();
+    const { token } = await login(env, STAFF);
+    expect((await call(env, 'GET', '/auth/me', undefined, token)).status).toBe(200);
+    await refreshUsers(env.KV, createFakeAirtable({ Users: [] }));
+    expect((await call(env, 'GET', '/auth/me', undefined, token)).status).toBe(401);
+  });
+});
+
+describe('permissions', () => {
+  const movement = (type: string) => ({
+    movements: [
+      {
+        clientRequestId: crypto.randomUUID(),
+        bookId: 'recAAAAAAAAAAAAAA',
+        type,
+        quantity: 1,
+        unitPrice: 10,
+        occurredAt: new Date().toISOString(),
+      },
+    ],
+  });
+
+  it('lets the viewer read but never write', async () => {
+    const env = await makeEnv();
+    await env.KV.put(
+      'snapshot:v1',
+      JSON.stringify({ version: 'v', generatedAt: '', books: [], categories: [] }),
     );
-    expect(usage.status).toBe(200);
+    const { token } = await login(env, VIEWER);
+    expect((await call(env, 'GET', '/catalog', undefined, token)).status).toBe(200);
+    expect((await call(env, 'GET', '/movements', undefined, token)).status).toBe(200);
+    expect((await call(env, 'POST', '/movements', movement('Sale'), token)).status).toBe(403);
   });
 
-  it('locks the account after 5 wrong PINs', async () => {
+  it('lets librarians sell, but not restock or correct', async () => {
     const env = await makeEnv();
-    for (let i = 0; i < 5; i++) expect((await login(env, '000000')).status).toBe(401);
-    expect((await login(env, '123456')).status).toBe(429);
+    await env.KV.put(
+      'snapshot:v1',
+      JSON.stringify({ version: 'v', generatedAt: '', books: [], categories: [] }),
+    );
+    const { token } = await login(env, STAFF);
+    expect((await call(env, 'POST', '/movements', movement('Sale'), token)).status).toBe(200);
+    expect((await call(env, 'POST', '/movements', movement('Restock'), token)).status).toBe(403);
+    expect((await call(env, 'POST', '/movements', movement('Adjustment'), token)).status).toBe(403);
+  });
+
+  it('keeps books, photos, reports and refresh for the admin', async () => {
+    const env = await makeEnv();
+    for (const email of [STAFF, VIEWER]) {
+      const { token } = await login(env, email);
+      const routes: [string, string][] = [
+        ['POST', '/books'],
+        ['PATCH', '/books/recAAAAAAAAAAAAAA'],
+        ['POST', '/images'],
+        ['GET', '/isbn/9780306406157'],
+        ['GET', '/usage'],
+        ['POST', '/admin/refresh'],
+        ['GET', '/admin/report?period=current'],
+        ['POST', '/admin/report/send'],
+      ];
+      for (const [method, path] of routes) {
+        const body = method === 'GET' ? undefined : {};
+        expect((await call(env, method, path, body, token)).status, `${method} ${path}`).toBe(403);
+      }
+    }
+    const { token } = await login(env, ADMIN);
+    expect((await call(env, 'GET', '/usage', undefined, token)).status).toBe(200);
   });
 });

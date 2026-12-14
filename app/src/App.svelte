@@ -11,6 +11,8 @@
   import InventoryPage from './features/inventory/InventoryPage.svelte';
   import { handleIsbn, scanner } from './features/scan/scanner.svelte';
   import ScannerOverlay from './features/scan/ScannerOverlay.svelte';
+  import ReportPage from './features/report/ReportPage.svelte';
+  import SellPage from './features/sell/SellPage.svelte';
   import SettingsPage from './features/settings/SettingsPage.svelte';
   import SyncIndicator from './features/sync/SyncIndicator.svelte';
   import { sync } from './features/sync/sync.store.svelte';
@@ -22,14 +24,16 @@
       started = true;
       catalog.start();
       sync.start();
+      void auth.refresh();
     }
   });
 
-  const tabs = [
+  const tabs = $derived([
     { name: 'catalog', href: '#/catalog', icon: '📚', label: ro.nav.catalog },
+    ...(auth.canSell ? [{ name: 'sell', href: '#/sell', icon: '🛒', label: ro.nav.sell }] : []),
     { name: 'inventory', href: '#/inventory', icon: '📊', label: ro.nav.inventory },
     { name: 'settings', href: '#/settings', icon: '⚙️', label: ro.nav.settings },
-  ];
+  ]);
 </script>
 
 {#if !auth.user}
@@ -41,18 +45,19 @@
   </header>
   <main>
     {#if route.name === 'book'}<BookDetailPage />
-    {:else if route.name === 'bookNew' || route.name === 'bookEdit'}<BookFormPage />
+    {:else if auth.canSell && route.name === 'sell'}<SellPage />
+    {:else if auth.isAdmin && route.name === 'report'}<ReportPage />
+    {:else if auth.isAdmin && (route.name === 'bookNew' || route.name === 'bookEdit')}<BookFormPage />
     {:else if route.name === 'inventory'}<InventoryPage />
     {:else if route.name === 'settings'}<SettingsPage />
     {:else}<CatalogPage />{/if}
   </main>
   <nav class="tabs">
-    <a href={tabs[0]?.href} class:on={route.name === 'catalog'}><span>{tabs[0]?.icon}</span>{tabs[0]?.label}</a>
-    <button type="button" class="scan" onclick={() => (scanner.open = true)}>
-      <span>＋</span>{ro.nav.scan}
-    </button>
-    <a href={tabs[1]?.href} class:on={route.name === 'inventory'}><span>{tabs[1]?.icon}</span>{tabs[1]?.label}</a>
-    <a href={tabs[2]?.href} class:on={route.name === 'settings'}><span>{tabs[2]?.icon}</span>{tabs[2]?.label}</a>
+    {#each tabs as tab (tab.name)}
+      <a href={tab.href} class:on={route.name === tab.name} class:main={tab.name === 'sell'}>
+        <span>{tab.icon}</span>{tab.label}
+      </a>
+    {/each}
   </nav>
   <Toast />
   {#if scanner.open}
@@ -86,18 +91,16 @@
     height: calc(var(--nav-height) + var(--safe-bottom));
     padding-bottom: var(--safe-bottom);
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
     background: var(--color-surface);
     border-top: 1px solid var(--color-border);
   }
-  .tabs a,
-  .tabs button {
+  .tabs a {
     display: grid;
     place-items: center;
     align-content: center;
     gap: 2px;
-    border: none;
-    background: transparent;
     color: var(--color-muted);
     font-size: 0.75rem;
     text-decoration: none;
@@ -109,8 +112,7 @@
     color: var(--color-primary);
     font-weight: 700;
   }
-  .scan {
-    color: var(--color-primary);
+  .tabs .main {
     font-weight: 700;
   }
 </style>

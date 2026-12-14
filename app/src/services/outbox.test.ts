@@ -6,7 +6,7 @@ import { db } from '../db/db';
 import { enqueue } from '../db/outbox.repo';
 import { makeBook } from './fixtures';
 import { type FlushDeps, flushOutbox } from './outbox.service';
-import { recordMovement, undoMovement } from './sale.service';
+import { recordMovement, recordSale, undoMovement, undoSale } from './sale.service';
 
 const T0 = 1_800_000_000_000;
 const book = makeBook({ stock: 10 });
@@ -64,6 +64,22 @@ describe('outbox', () => {
     expect(await undoMovement(id, T0 + 6000)).toBe(false);
     expect(await undoMovement(id, T0 + 1000)).toBe(true);
     expect((await db.books.get(book.id))?.stock).toBe(10);
+    expect(await db.outbox.count()).toBe(0);
+  });
+
+  it('records and undoes a sale of several books as one', async () => {
+    const other = makeBook({ id: 'recBBBBBBBBBBBBBB', stock: 4 });
+    await db.books.put(other);
+    const lines = [
+      { book, quantity: 2 },
+      { book: other, quantity: 1 },
+    ];
+    const ids = await recordSale(lines, 'Numerar', T0);
+    expect((await db.books.get(book.id))?.stock).toBe(8);
+    expect((await db.books.get(other.id))?.stock).toBe(3);
+    expect(await undoSale(ids, T0 + 1000)).toBe(true);
+    expect((await db.books.get(book.id))?.stock).toBe(10);
+    expect((await db.books.get(other.id))?.stock).toBe(4);
     expect(await db.outbox.count()).toBe(0);
   });
 

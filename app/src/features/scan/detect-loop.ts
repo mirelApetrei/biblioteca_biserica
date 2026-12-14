@@ -22,22 +22,35 @@ export async function createDetector(): Promise<Detector> {
   return new BarcodeDetector({ formats: ['ean_13'] });
 }
 
-/** Checks the video ~4 times a second; calls `onIsbn` once with a valid ISBN-13. Returns stop(). */
+/** How long a barcode must be out of view before the same one counts again. */
+export const REPEAT_GAP_MS = 1500;
+
+/** Filters repeats: holding one book in front of the camera must count it only once. */
+export function createRepeatGuard(gapMs = REPEAT_GAP_MS) {
+  let last = '';
+  let seenAt = Number.NEGATIVE_INFINITY;
+  return (isbn: string, now: number): boolean => {
+    const fresh = isbn !== last || now - seenAt > gapMs;
+    last = isbn;
+    seenAt = now;
+    return fresh;
+  };
+}
+
+/** Checks the video ~4 times a second and reports each newly shown ISBN-13. Returns stop(). */
 export function startDetectLoop(
   video: HTMLVideoElement,
   detector: Detector,
   onIsbn: (isbn: string) => void,
 ) {
   let stopped = false;
+  const isNew = createRepeatGuard();
   const tick = async () => {
     if (stopped) return;
     try {
       for (const code of await detector.detect(video)) {
         const isbn = toIsbn13(code.rawValue);
-        if (isbn && !stopped) {
-          stopped = true;
-          return onIsbn(isbn);
-        }
+        if (isbn && !stopped && isNew(isbn, Date.now())) onIsbn(isbn);
       }
     } catch {
       // A failed frame is not an error; try the next one.

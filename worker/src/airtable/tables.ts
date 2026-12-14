@@ -1,6 +1,11 @@
 // Airtable table and field names in one place (they must match the base exactly).
 
-export const TABLES = { books: 'Books', categories: 'Categories', movements: 'Movements' } as const;
+export const TABLES = {
+  books: 'Books',
+  categories: 'Categories',
+  movements: 'Movements',
+  users: 'Users',
+} as const;
 
 export const BOOK = {
   title: 'Title',
@@ -41,3 +46,5 @@ export const MOVEMENT = {
   clientRequestId: 'ClientRequestId',
   note: 'Note',
 } as const;
+
+export const USER = { name: 'Name', email: 'Email', role: 'Role', active: 'Active' } as const;

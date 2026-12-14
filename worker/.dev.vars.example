@@ -10,7 +10,10 @@ AIRTABLE_BASE_ID=appXXXXXXXXXXXXXX
 JWT_SECRET=change-me-to-a-long-random-string
 # Optional Google Books API key (fallback metadata source).
 GOOGLE_BOOKS_KEY=
-# JSON list of staff made with `npm run hash-pin -w worker -- "Name" 123456 admin`.
-STAFF=[{"name":"Mirel","role":"admin","salt":"...","pinHash":"..."}]
+# Your own email: always admin, and the address that receives the two-week report.
+ADMIN_EMAIL=you@example.com
+# The Apps Script web app that sends emails (see mailer/README.md) and its key.
+MAIL_URL=https://script.google.com/macros/s/XXXX/exec
+MAIL_KEY=change-me-to-another-long-random-string
 # Local-only overrides of wrangler.toml [vars]:
 ALLOWED_ORIGINS=http://localhost:5173

@@ -14,7 +14,8 @@ export interface AirtableRecord {
 export interface AirtableApi {
   /** Pre-pays `calls` calls in one budget check, so a multi-call write cannot stop half-way. */
   reserve(calls: number): Promise<void>;
-  list(table: string): Promise<AirtableRecord[]>;
+  /** All records, or only those matching an Airtable formula. */
+  list(table: string, formula?: string): Promise<AirtableRecord[]>;
   create(table: string, records: Record<string, unknown>[]): Promise<AirtableRecord[]>;
   update(
     table: string,
@@ -61,11 +62,13 @@ export function createAirtable(
       await countCall(env, calls);
       reserved += calls;
     },
-    async list(table) {
+    async list(table, formula) {
       const all: AirtableRecord[] = [];
       let offset = '';
       do {
-        const query = `pageSize=100${offset ? `&offset=${encodeURIComponent(offset)}` : ''}`;
+        const query = new URLSearchParams({ pageSize: '100' });
+        if (formula) query.set('filterByFormula', formula);
+        if (offset) query.set('offset', offset);
         const page = await call<{ records: AirtableRecord[]; offset?: string }>(
           'GET',
           `${encodeURIComponent(table)}?${query}`,

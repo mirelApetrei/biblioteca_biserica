@@ -2,7 +2,7 @@
 import * as v from 'valibot';
 import { describe, expect, it } from 'vitest';
 import { coverThumbUrl } from './cover';
-import { CreateBookSchema, LoginSchema, MovementInputSchema } from './schemas';
+import { CreateBookSchema, MovementInputSchema, VerifyCodeSchema } from './schemas';
 
 const sale = {
   clientRequestId: '3f2b8c1e-5a4d-4e6f-8a9b-0c1d2e3f4a5b',
@@ -51,9 +51,13 @@ describe('schemas', () => {
     expect(v.safeParse(CreateBookSchema, { ...book, isbn: '123' }).success).toBe(false);
   });
 
-  it('requires a numeric PIN of 6+ digits', () => {
-    expect(v.safeParse(LoginSchema, { name: 'Ana', pin: '123456' }).success).toBe(true);
-    expect(v.safeParse(LoginSchema, { name: 'Ana', pin: '1234' }).success).toBe(false);
+  it('normalizes the email and requires a 6-digit code', () => {
+    const ok = v.safeParse(VerifyCodeSchema, { email: ' Ana@Example.com ', code: '012345' });
+    expect(ok.success && ok.output.email).toBe('ana@example.com');
+    const valid = (email: string, code: string) =>
+      v.safeParse(VerifyCodeSchema, { email, code }).success;
+    expect(valid('ana@example.com', '1234')).toBe(false);
+    expect(valid('ana', '123456')).toBe(false);
   });
 
   it('derives thumbnail URLs', () => {

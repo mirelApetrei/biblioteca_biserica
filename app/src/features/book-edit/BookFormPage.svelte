@@ -10,7 +10,7 @@
   import { resolveIsbn } from '../../services/isbn.service';
   import Button from '../../ui/Button.svelte';
   import Spinner from '../../ui/Spinner.svelte';
-  import { showToast } from '../../ui/toast.svelte';
+  import { showToast } from '../../ui/toast.store.svelte';
   import { catalog } from '../catalog/catalog.store.svelte';
   import { sync } from '../sync/sync.store.svelte';
   import { applyLookup, emptyForm, type FormErrors, formFromBook } from './book-form';

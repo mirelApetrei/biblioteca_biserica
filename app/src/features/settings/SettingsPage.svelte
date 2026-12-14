@@ -2,11 +2,12 @@
 <script lang="ts">
   import type { UsageInfo } from '@librarie/shared';
   import { fetchUsage, refreshFromAirtable } from '../../api/ops.api';
+  import { navigate } from '../../app/router.svelte';
   import { ro } from '../../i18n/ro';
   import { discardFailed } from '../../services/outbox.service';
   import Button from '../../ui/Button.svelte';
   import Card from '../../ui/Card.svelte';
-  import { showToast } from '../../ui/toast.svelte';
+  import { showToast } from '../../ui/toast.store.svelte';
   import { auth } from '../auth/auth.store.svelte';
   import { sync } from '../sync/sync.store.svelte';
   import InstallGuide from './InstallGuide.svelte';
@@ -15,7 +16,7 @@
   const ratio = $derived(usage ? usage.used / usage.limit : 0);
 
   $effect(() => {
-    fetchUsage().then((u) => (usage = u)).catch(() => (usage = null));
+    if (auth.isAdmin) fetchUsage().then((u) => (usage = u)).catch(() => (usage = null));
   });
 
   async function refresh() {
@@ -55,6 +56,7 @@
     </Card>
   {/if}
   {#if auth.isAdmin}
+    <Button full onclick={() => navigate('/report')}>{ro.settings.report}</Button>
     <Button variant="secondary" full onclick={refresh}>{ro.settings.refreshAirtable}</Button>
   {/if}
   <InstallGuide />
