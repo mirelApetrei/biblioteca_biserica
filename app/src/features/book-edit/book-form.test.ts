@@ -11,6 +11,7 @@ describe('book form', () => {
       ...emptyForm(),
       title: ' Calea spre Hristos ',
       price: '35,5',
+      currency: 'RON' as const,
       isbn: '0-306-40615-2',
       authors: 'A; B ;',
     };
@@ -18,6 +19,7 @@ describe('book form', () => {
     expect(value).toMatchObject({
       title: 'Calea spre Hristos',
       price: 35.5,
+      currency: 'RON',
       isbn: '9780306406157',
       authors: ['A', 'B'],
     });

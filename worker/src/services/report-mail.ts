@@ -1,5 +1,5 @@
 // Turns a report into the email the admin receives (plain text and simple HTML).
-import type { SalesReport } from '@librarie/shared';
+import { formatTotal, type SalesReport } from '@librarie/shared';
 
 const ESCAPES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
 const escapeHtml = (s: string) => s.replace(/[&<>"]/g, (c) => ESCAPES[c] as string);
@@ -11,7 +11,6 @@ const day = (ms: number) =>
     year: 'numeric',
     timeZone: 'Europe/Bucharest',
   });
-const lei = (n: number) => `${n.toFixed(2).replace('.', ',')} lei`;
 
 /** "14 decembrie 2026 – 27 decembrie 2026" (periods end early the next morning, hence the 6 hours). */
 const range = (r: SalesReport) =>
@@ -23,9 +22,9 @@ export const reportSubject = (r: SalesReport) => `Raport Librăria: ${range(r)}`
 function sections(r: SalesReport): { title: string; empty: string; rows: [string, string][] }[] {
   return [
     {
-      title: `S-au vândut: ${r.soldCopies} exemplare, ${lei(r.revenue)}`,
+      title: `S-au vândut: ${r.soldCopies} exemplare, ${formatTotal(r.revenue)}`,
       empty: 'Nicio vânzare în această perioadă.',
-      rows: r.sold.map((l) => [l.title, `${l.quantity} buc. · ${lei(l.revenue)}`]),
+      rows: r.sold.map((l) => [l.title, `${l.quantity} buc. · ${formatTotal(l.revenue)}`]),
     },
     {
       title: `Nu mai sunt pe stoc: ${r.outOfStock.length} titluri`,

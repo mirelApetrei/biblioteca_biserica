@@ -1,9 +1,8 @@
 <!-- Admin report: what was sold, what ran out and what is left, with a button to email it. -->
 <script lang="ts">
-  import { REPORT_PERIODS, type ReportPeriod, type SalesReport } from '@librarie/shared';
+  import { formatTotal, REPORT_PERIODS, type ReportPeriod, type SalesReport } from '@librarie/shared';
   import { fetchReport, sendReport } from '../../api/ops.api';
   import { ro } from '../../i18n/ro';
-  import { formatMoney } from '../../lib/money';
   import Button from '../../ui/Button.svelte';
   import Card from '../../ui/Card.svelte';
   import Spinner from '../../ui/Spinner.svelte';
@@ -69,8 +68,8 @@
     <p class="muted">{day(report.from)} – {day(report.to)}</p>
     {@render section(
       ro.report.sold,
-      `${ro.report.copies(report.soldCopies)} · ${formatMoney(report.revenue)}`,
-      report.sold.map((l) => ({ id: l.bookId, name: l.title, value: `${l.quantity} · ${formatMoney(l.revenue)}` })),
+      `${ro.report.copies(report.soldCopies)} · ${formatTotal(report.revenue)}`,
+      report.sold.map((l) => ({ id: l.bookId, name: l.title, value: `${l.quantity} · ${formatTotal(l.revenue)}` })),
     )}
     {@render section(
       ro.report.outOfStock,

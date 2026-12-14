@@ -1,10 +1,9 @@
 <!-- Quick sale: scan (or search) one or more books, then one button records the whole sale. -->
 <script lang="ts">
-  import type { Payment } from '@librarie/shared';
+  import { currencyOf, formatMoney, formatTotal, type Payment } from '@librarie/shared';
   import { UNDO_WINDOW_MS } from '../../config';
   import { navigate } from '../../app/router.svelte';
   import { ro } from '../../i18n/ro';
-  import { formatMoney } from '../../lib/money';
   import { recordSale, undoSale } from '../../services/sale.service';
   import { filterBooks } from '../../services/search';
   import Button from '../../ui/Button.svelte';
@@ -124,7 +123,7 @@
           <div>
             <strong>{book.title}</strong>
             <small class:warn={quantity > book.stock}>
-              {formatMoney(book.price * quantity)} · {ro.sell.overStock(book.stock)}
+              {formatMoney(book.price * quantity, currencyOf(book))} · {ro.sell.overStock(book.stock)}
             </small>
             <button type="button" class="remove" onclick={() => cart.remove(book.id)}>{ro.sell.remove}</button>
           </div>
@@ -135,7 +134,7 @@
     <PaymentPicker bind:value={payment} />
     <div class="confirm">
       <Button full disabled={busy} onclick={confirm}>
-        {ro.sell.confirm(ro.report.copies(totals.copies), formatMoney(totals.total))}
+        {ro.sell.confirm(ro.report.copies(totals.copies), formatTotal(totals.total))}
       </Button>
     </div>
   {/if}

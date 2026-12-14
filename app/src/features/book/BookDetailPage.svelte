@@ -1,10 +1,9 @@
 <!-- One book: covers, details, the big "Vândut" button and its movement history. -->
 <script lang="ts">
-  import type { Movement, MovementType } from '@librarie/shared';
+  import { currencyOf, formatMoney, type Movement, type MovementType } from '@librarie/shared';
   import { fetchMovements } from '../../api/movements.api';
   import { navigate, route } from '../../app/router.svelte';
   import { ro } from '../../i18n/ro';
-  import { formatMoney } from '../../lib/money';
   import { editBook } from '../../services/book.service';
   import Button from '../../ui/Button.svelte';
   import Card from '../../ui/Card.svelte';
@@ -52,7 +51,7 @@
     </div>
     <Card>
       <dl>
-        <dt>{ro.book.price}</dt><dd>{formatMoney(book.price)}</dd>
+        <dt>{ro.book.price}</dt><dd>{formatMoney(book.price, currencyOf(book))}</dd>
         <dt>{ro.book.stock}</dt><dd><StockBadge stock={book.stock} lowStockAt={book.lowStockAt} /></dd>
         <dt>{ro.book.code}</dt><dd>{book.code}</dd>
         {#if book.location}<dt>{ro.book.location}</dt><dd>{book.location}</dd>{/if}

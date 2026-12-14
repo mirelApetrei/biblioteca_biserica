@@ -1,6 +1,6 @@
 <!-- The book form. All state is owned by the page; this component only displays and edits it. -->
 <script lang="ts">
-  import type { Category } from '@librarie/shared';
+  import { type Category, CURRENCIES, CURRENCY_LABELS } from '@librarie/shared';
   import { ro } from '../../i18n/ro';
   import Button from '../../ui/Button.svelte';
   import type { BookFormState, FormErrors } from './book-form';
@@ -41,10 +41,19 @@
     {#if errors.isbn}<small>{errors.isbn}</small>{/if}
   </label>
   <div class="two">
-    <label>{ro.form.price}
-      <input bind:value={form.price} inputmode="decimal" aria-invalid={!!errors.price} />
+    <div class="price">
+      <label>{ro.form.price}
+        <input bind:value={form.price} inputmode="decimal" aria-invalid={!!errors.price} />
+      </label>
+      <div class="currency" role="group" aria-label={ro.form.currency}>
+        {#each CURRENCIES as option (option)}
+          <button type="button" class:on={form.currency === option} aria-pressed={form.currency === option} aria-label={ro.form.currencies[option]} onclick={() => (form.currency = option)}>
+            {CURRENCY_LABELS[option]}
+          </button>
+        {/each}
+      </div>
       {#if errors.price}<small>{errors.price}</small>{/if}
-    </label>
+    </div>
     {#if showStock}
       <label>{ro.form.stock}
         <input bind:value={form.stock} inputmode="numeric" aria-invalid={!!errors.stock} />
@@ -70,8 +79,32 @@
   .covers,
   .two {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-3);
+  }
+  .two {
+    align-items: start;
+  }
+  .price {
+    display: grid;
+    gap: var(--space-2);
+  }
+  .currency {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2);
+  }
+  .currency button {
+    min-height: var(--tap);
+    border: 2px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface-2);
+  }
+  .currency .on {
+    border-color: var(--color-primary);
+    background: var(--color-primary);
+    color: var(--color-primary-contrast);
+    font-weight: 700;
   }
   label {
     display: grid;
@@ -80,6 +113,7 @@
   }
   input,
   select {
+    width: 100%;
     min-height: var(--tap);
     padding: var(--space-2) var(--space-3);
     border: 2px solid var(--color-border);

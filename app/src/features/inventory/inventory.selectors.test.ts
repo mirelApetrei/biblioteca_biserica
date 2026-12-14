@@ -5,14 +5,14 @@ import { inventoryTotals, lowStockBooks, salesToday } from './inventory.selector
 
 const books = [
   makeBook({ id: 'a', stock: 4, price: 10 }),
-  makeBook({ id: 'b', stock: 1, price: 20, lowStockAt: 1 }),
+  makeBook({ id: 'b', stock: 1, price: 20, currency: 'EUR', lowStockAt: 1 }),
   makeBook({ id: 'c', stock: -2, price: 5 }),
   makeBook({ id: 'd', stock: 9, price: 5, active: false }),
 ];
 
 describe('inventory selectors', () => {
   it('totals ignore hidden books and negative stock', () => {
-    expect(inventoryTotals(books)).toEqual({ titles: 3, copies: 5, value: 60 });
+    expect(inventoryTotals(books)).toEqual({ titles: 3, copies: 5, value: { RON: 40, EUR: 20 } });
   });
 
   it('lists low and negative stock, emptiest first', () => {
@@ -25,6 +25,7 @@ describe('inventory selectors', () => {
       type: 'Sale' as const,
       quantity,
       unitPrice: 35,
+      currency: 'EUR' as const,
       occurredAt: iso,
     });
     const result = salesToday(
@@ -35,6 +36,6 @@ describe('inventory selectors', () => {
       ],
       now,
     );
-    expect(result).toEqual({ copies: 2, revenue: 70 });
+    expect(result).toEqual({ copies: 2, revenue: { EUR: 70 } });
   });
 });

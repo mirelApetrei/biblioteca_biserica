@@ -2,7 +2,14 @@
 // with them; the app uses them to check forms before sending.
 import * as v from 'valibot';
 import { isValidIsbn13, toIsbn13 } from './isbn';
-import { LANGUAGES, META_SOURCES, MOVEMENT_TYPES, PAYMENTS, REPORT_PERIODS } from './types';
+import {
+  CURRENCIES,
+  LANGUAGES,
+  META_SOURCES,
+  MOVEMENT_TYPES,
+  PAYMENTS,
+  REPORT_PERIODS,
+} from './types';
 
 const text = (max: number) => v.pipe(v.string(), v.trim(), v.maxLength(max));
 const int = (min: number, max: number) =>
@@ -31,6 +38,7 @@ const bookEntries = {
   categoryId: v.nullable(RecordIdSchema),
   description: text(4000),
   price: v.pipe(v.number(), v.minValue(0), v.maxValue(100000)),
+  currency: v.picklist(CURRENCIES),
   lowStockAt: int(0, 1000),
   location: text(60),
   metaSource: v.picklist(META_SOURCES),
@@ -41,6 +49,8 @@ const bookEntries = {
 /** Body of one new book. `stock` is the initial quantity. */
 export const CreateBookSchema = v.object({
   ...bookEntries,
+  // Books queued by an older version of the app have no currency: they are in lei.
+  currency: v.optional(v.picklist(CURRENCIES), 'RON'),
   stock: int(0, 9999),
   clientRequestId: v.pipe(v.string(), v.uuid()),
 });
@@ -65,6 +75,7 @@ export const MovementInputSchema = v.pipe(
     type: v.picklist(MOVEMENT_TYPES),
     quantity: v.pipe(int(-9999, 9999), v.notValue(0)),
     unitPrice: v.pipe(v.number(), v.minValue(0), v.maxValue(100000)),
+    currency: v.optional(v.picklist(CURRENCIES)),
     payment: v.optional(v.picklist(PAYMENTS)),
     occurredAt: v.pipe(v.string(), v.isoTimestamp()),
     note: v.optional(text(500), ''),

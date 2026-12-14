@@ -1,5 +1,12 @@
 // Form model: everything is text while the user types. See book-validate.ts for validation.
-import type { Book, BookFields, Language, MetaSource } from '@librarie/shared';
+import {
+  type Book,
+  type BookFields,
+  type Currency,
+  currencyOf,
+  type Language,
+  type MetaSource,
+} from '@librarie/shared';
 
 export interface BookFormState {
   title: string;
@@ -13,6 +20,7 @@ export interface BookFormState {
   categoryId: string;
   description: string;
   price: string;
+  currency: Currency;
   stock: string;
   lowStockAt: string;
   location: string;
@@ -24,7 +32,7 @@ export interface BookFormState {
 export type FormErrors = Partial<Record<keyof BookFormState, string>>;
 
 /** A blank form for a new book. */
-export function emptyForm(): BookFormState {
+export function emptyForm(currency: Currency = 'EUR'): BookFormState {
   return {
     title: '',
     subtitle: '',
@@ -37,6 +45,7 @@ export function emptyForm(): BookFormState {
     categoryId: '',
     description: '',
     price: '',
+    currency,
     stock: '1',
     lowStockAt: '1',
     location: '',
@@ -60,6 +69,7 @@ export function formFromBook(b: Book): BookFormState {
     categoryId: b.categoryId ?? '',
     description: b.description,
     price: String(b.price),
+    currency: currencyOf(b),
     stock: String(b.stock),
     lowStockAt: String(b.lowStockAt),
     location: b.location,

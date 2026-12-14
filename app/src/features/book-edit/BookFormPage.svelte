@@ -15,12 +15,13 @@
   import { sync } from '../sync/sync.store.svelte';
   import { applyLookup, emptyForm, type FormErrors, formFromBook } from './book-form';
   import { validateEdit, validateNew } from './book-validate';
+  import { lastCurrency, rememberCurrency } from './currency-preference';
   import BookForm from './BookForm.svelte';
 
   const editing = $derived(route.name === 'bookEdit');
   const source = $derived(editing ? catalog.byId(route.params.id ?? '') : undefined);
 
-  let form = $state(emptyForm());
+  let form = $state(emptyForm(lastCurrency()));
   let errors = $state<FormErrors>({});
   let front = $state<File | null>(null);
   let back = $state<File | null>(null);
@@ -85,6 +86,7 @@
     const body = check.value;
     await guarded(async () => {
       await queueNewBook({ ...body, coverFrontUrl: form.coverFrontUrl, coverBackUrl: form.coverBackUrl });
+      rememberCurrency(body.currency);
       showToast(sync.online ? ro.form.saved : ro.form.savedQueued);
       void sync.syncNow();
       navigate('/catalog');

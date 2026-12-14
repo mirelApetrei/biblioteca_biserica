@@ -2,7 +2,12 @@
 import * as v from 'valibot';
 import { describe, expect, it } from 'vitest';
 import { coverThumbUrl } from './cover';
-import { CreateBookSchema, MovementInputSchema, VerifyCodeSchema } from './schemas';
+import {
+  CreateBookSchema,
+  MovementInputSchema,
+  UpdateBookSchema,
+  VerifyCodeSchema,
+} from './schemas';
 
 const sale = {
   clientRequestId: '3f2b8c1e-5a4d-4e6f-8a9b-0c1d2e3f4a5b',
@@ -49,6 +54,13 @@ describe('schemas', () => {
     const parsed = v.safeParse(CreateBookSchema, book);
     expect(parsed.success && parsed.output.isbn).toBe('9780306406157');
     expect(v.safeParse(CreateBookSchema, { ...book, isbn: '123' }).success).toBe(false);
+    expect(parsed.success && parsed.output.currency).toBe('RON');
+    expect(v.safeParse(CreateBookSchema, { ...book, currency: 'USD' }).success).toBe(false);
+  });
+
+  it('leaves the currency alone when an edit does not mention it', () => {
+    const parsed = v.safeParse(UpdateBookSchema, { active: false });
+    expect(parsed.success && parsed.output).toEqual({ active: false });
   });
 
   it('normalizes the email and requires a 6-digit code', () => {

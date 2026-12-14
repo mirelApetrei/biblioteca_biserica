@@ -17,6 +17,7 @@ export function makeBook(overrides: Partial<Book> = {}): Book {
     categoryId: null,
     description: '',
     price: 35,
+    currency: 'RON',
     stock: 5,
     lowStockAt: 1,
     location: '',

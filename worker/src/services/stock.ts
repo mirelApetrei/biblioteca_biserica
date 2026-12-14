@@ -1,6 +1,7 @@
 // Applies stock movements: ledger rows first, then one stock update per book.
 // 2 Airtable calls per request of up to 10 movements, however many books are involved.
 import {
+  currencyOf,
   type Movement,
   type MovementInput,
   type MovementResult,
@@ -20,6 +21,9 @@ export async function applyMovements(
 ): Promise<MovementResult[]> {
   const snapshot = await loadSnapshot(deps);
   const stock = new Map(snapshot.books.map((b) => [b.id, b.stock]));
+  // An app that was not updated yet sends no currency: the book's own one applies.
+  const bookCurrency = new Map(snapshot.books.map((b) => [b.id, currencyOf(b)]));
+  const currencyFor = (m: MovementInput) => m.currency ?? bookCurrency.get(m.bookId) ?? 'RON';
   const results: MovementResult[] = [];
   const todo: { index: number; input: MovementInput }[] = [];
   const seen = new Set<string>();
@@ -52,7 +56,7 @@ export async function applyMovements(
   // Call 1: ledger rows.
   const created = await deps.api.create(
     TABLES.movements,
-    todo.map(({ input }) => movementToAirtable(input, staffName)),
+    todo.map(({ input }) => movementToAirtable(input, currencyFor(input), staffName)),
   );
 
   const running = new Map(stock);
@@ -69,6 +73,7 @@ export async function applyMovements(
       type: input.type,
       quantity: input.quantity,
       unitPrice: input.unitPrice,
+      currency: currencyFor(input),
       payment: input.payment ?? null,
       occurredAt: input.occurredAt,
       staffName,

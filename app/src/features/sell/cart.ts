@@ -1,5 +1,5 @@
 // Pure rules of the sale basket: which books, how many copies, and the totals.
-import type { Book } from '@librarie/shared';
+import { type Book, currencyOf, sumMoney } from '@librarie/shared';
 
 export interface CartLine {
   bookId: string;
@@ -23,6 +23,8 @@ export function cartItems(lines: readonly CartLine[], byId: (id: string) => Book
 export function cartTotals(items: readonly { book: Book; quantity: number }[]) {
   return {
     copies: items.reduce((sum, i) => sum + i.quantity, 0),
-    total: items.reduce((sum, i) => sum + i.quantity * i.book.price, 0),
+    total: sumMoney(
+      items.map((i) => ({ amount: i.quantity * i.book.price, currency: currencyOf(i.book) })),
+    ),
   };
 }

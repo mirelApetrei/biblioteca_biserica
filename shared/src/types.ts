@@ -12,6 +12,12 @@ export type MovementType = (typeof MOVEMENT_TYPES)[number];
 export const PAYMENTS = ['Numerar', 'Card', 'Transfer'] as const;
 export type Payment = (typeof PAYMENTS)[number];
 
+/** Prices are in lei or euro; there is no conversion between them. */
+export const CURRENCIES = ['RON', 'EUR'] as const;
+export type Currency = (typeof CURRENCIES)[number];
+/** A total per currency. */
+export type Money = Partial<Record<Currency, number>>;
+
 /** admin = full access, staff = librarian (read + sell), viewer = read only. */
 export const ROLES = ['admin', 'staff', 'viewer'] as const;
 export type Role = (typeof ROLES)[number];
@@ -37,6 +43,7 @@ export interface BookFields {
   categoryId: string | null;
   description: string;
   price: number;
+  currency: Currency;
   lowStockAt: number;
   location: string;
   metaSource: MetaSource;
@@ -59,6 +66,7 @@ export interface Movement {
   type: MovementType;
   quantity: number;
   unitPrice: number;
+  currency: Currency;
   payment: Payment | null;
   occurredAt: string;
   staffName: string;
@@ -127,7 +135,7 @@ export interface ReportSoldLine {
   bookId: string;
   title: string;
   quantity: number;
-  revenue: number;
+  revenue: Money;
 }
 
 export interface ReportStockLine {
@@ -143,7 +151,7 @@ export interface SalesReport {
   to: string;
   sold: ReportSoldLine[];
   soldCopies: number;
-  revenue: number;
+  revenue: Money;
   outOfStock: ReportStockLine[];
   inStock: ReportStockLine[];
   inStockCopies: number;

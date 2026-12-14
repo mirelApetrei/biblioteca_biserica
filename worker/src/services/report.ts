@@ -1,5 +1,5 @@
 // The two-week report: what was sold, what ran out and what is still on the shelf.
-import type { ReportPeriod, SalesReport } from '@librarie/shared';
+import { type Currency, type ReportPeriod, type SalesReport, sumMoney } from '@librarie/shared';
 import { MOVEMENT, TABLES } from '../airtable/tables';
 import type { Env } from '../env';
 import { putWithRetry } from '../lib/kv-put';
@@ -30,6 +30,7 @@ export async function buildReport(deps: Deps, from: number, to: number): Promise
   const snapshot = await loadSnapshot(deps);
   const books = new Map(snapshot.books.map((b) => [b.id, b]));
 
+  const amounts = new Map<string, { amount: number; currency: Currency }[]>();
   const sold = new Map<string, SalesReport['sold'][number]>();
   for (const { createdTime, fields } of rows) {
     const at = Date.parse(createdTime);
@@ -37,9 +38,13 @@ export async function buildReport(deps: Deps, from: number, to: number): Promise
     const bookId = (fields[MOVEMENT.book] as string[] | undefined)?.[0] ?? '';
     const quantity = Number(fields[MOVEMENT.quantity]) || 0;
     const title = books.get(bookId)?.title ?? 'Carte ștearsă';
-    const line = sold.get(bookId) ?? { bookId, title, quantity: 0, revenue: 0 };
+    const line = sold.get(bookId) ?? { bookId, title, quantity: 0, revenue: {} };
     line.quantity += quantity;
-    line.revenue += quantity * (Number(fields[MOVEMENT.unitPrice]) || 0);
+    const amount = quantity * (Number(fields[MOVEMENT.unitPrice]) || 0);
+    const currency: Currency = fields[MOVEMENT.currency] === 'EUR' ? 'EUR' : 'RON';
+    const list = [...(amounts.get(bookId) ?? []), { amount, currency }];
+    amounts.set(bookId, list);
+    line.revenue = sumMoney(list);
     sold.set(bookId, line);
   }
 
@@ -54,7 +59,7 @@ export async function buildReport(deps: Deps, from: number, to: number): Promise
     to: new Date(to).toISOString(),
     sold: lines,
     soldCopies: lines.reduce((sum, l) => sum + l.quantity, 0),
-    revenue: lines.reduce((sum, l) => sum + l.revenue, 0),
+    revenue: sumMoney([...amounts.values()].flat()),
     outOfStock: shelf.filter((b) => b.stock <= 0),
     inStock,
     inStockCopies: inStock.reduce((sum, b) => sum + b.stock, 0),

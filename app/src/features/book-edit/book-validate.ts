@@ -28,6 +28,7 @@ function candidate(f: BookFormState) {
     categoryId: f.categoryId || null,
     description: f.description,
     price: parseMoney(f.price),
+    currency: f.currency,
     lowStockAt: Number(f.lowStockAt || 1),
     location: f.location,
     metaSource: f.metaSource,

@@ -1,9 +1,8 @@
 <!-- Bottom sheet for selling, restocking or correcting stock. Sale = quantity + payment + Confirm. -->
 <script lang="ts">
-  import type { Book, MovementType, Payment } from '@librarie/shared';
+  import { currencyOf, formatMoney, type Book, type MovementType, type Payment } from '@librarie/shared';
   import { UNDO_WINDOW_MS } from '../../config';
   import { ro } from '../../i18n/ro';
-  import { formatMoney } from '../../lib/money';
   import { recordMovement, undoMovement } from '../../services/sale.service';
   import BottomSheet from '../../ui/BottomSheet.svelte';
   import Button from '../../ui/Button.svelte';
@@ -61,7 +60,7 @@
   {#if mode === 'Adjustment'}<p class="hint">{ro.sell.adjustHint}</p>{/if}
   {#if mode === 'Sale'}
     <PaymentPicker bind:value={payment} />
-    <p class="total">{ro.sell.total}: <strong>{formatMoney(book.price * quantity)}</strong></p>
+    <p class="total">{ro.sell.total}: <strong>{formatMoney(book.price * quantity, currencyOf(book))}</strong></p>
   {/if}
   <Button full disabled={busy || quantity === 0} onclick={confirm}>{ro.common.confirm}</Button>
 </BottomSheet>

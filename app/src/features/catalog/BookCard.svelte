@@ -1,7 +1,6 @@
 <!-- One catalog tile: cover, title, author, price, stock badge. Tap to open the book. -->
 <script lang="ts">
-  import type { Book } from '@librarie/shared';
-  import { formatMoney } from '../../lib/money';
+  import { currencyOf, formatMoney, type Book } from '@librarie/shared';
   import BookCover from '../../ui/BookCover.svelte';
   import StockBadge from '../../ui/StockBadge.svelte';
 
@@ -12,7 +11,7 @@
   <BookCover url={book.coverFrontUrl} title={book.title} thumb />
   <strong class="title">{book.title}</strong>
   <span class="author">{book.authors.join(', ')}</span>
-  <span class="price">{formatMoney(book.price)}</span>
+  <span class="price">{formatMoney(book.price, currencyOf(book))}</span>
   <span><StockBadge stock={book.stock} lowStockAt={book.lowStockAt} /></span>
 </button>
 

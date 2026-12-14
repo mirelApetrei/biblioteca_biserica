@@ -16,10 +16,10 @@ const env = {
 
 const A = 'recAAAAAAAAAAAAAA';
 const B = 'recBBBBBBBBBBBBBB';
-const sale = (book: string, createdTime: string, quantity: number, type = 'Sale') => ({
+const sale = (book: string, createdTime: string, quantity: number, type = 'Sale', more = {}) => ({
   id: `rec${createdTime}`,
   createdTime,
-  fields: { Type: type, Book: [book], Quantity: quantity, UnitPrice: 20 },
+  fields: { Type: type, Book: [book], Quantity: quantity, UnitPrice: 20, ...more },
 });
 
 const makeDeps = () => ({
@@ -31,7 +31,7 @@ const makeDeps = () => ({
       sale(A, '2026-12-13T10:00:00.000Z', 9), // before the period
       sale(A, '2026-12-15T10:00:00.000Z', 2),
       sale(A, '2026-12-20T10:00:00.000Z', 1),
-      sale(B, '2026-12-27T20:00:00.000Z', 1),
+      sale(B, '2026-12-27T20:00:00.000Z', 1, 'Sale', { Currency: 'EUR' }),
       sale(B, '2026-12-16T10:00:00.000Z', 50, 'Restock'),
       sale(A, '2026-12-28T10:00:00.000Z', 7), // after the period
     ],
@@ -48,10 +48,10 @@ describe('report', () => {
   it('adds up sales in the period and splits the shelf into sold out and available', async () => {
     const report = await buildReport(makeDeps(), START, START + PERIOD_MS);
     expect(report.sold.map((l) => [l.title, l.quantity, l.revenue])).toEqual([
-      ['Ana & <Ion>', 3, 60],
-      ['Biblia', 1, 20],
+      ['Ana & <Ion>', 3, { RON: 60 }],
+      ['Biblia', 1, { EUR: 20 }],
     ]);
-    expect([report.soldCopies, report.revenue]).toEqual([4, 80]);
+    expect([report.soldCopies, report.revenue]).toEqual([4, { RON: 60, EUR: 20 }]);
     expect(report.outOfStock.map((b) => b.title)).toEqual(['Biblia']);
     expect(report.inStock.map((b) => b.stock)).toEqual([3]);
   });
@@ -60,6 +60,7 @@ describe('report', () => {
     const report = await buildReport(makeDeps(), START, START + PERIOD_MS);
     expect(reportText(report)).toContain('14 decembrie 2026 – 27 decembrie 2026');
     expect(reportText(report)).toContain('- Ana & <Ion>: 3 buc. · 60,00 lei');
+    expect(reportHtml(report)).toContain('4 exemplare, 60,00 lei + 20,00 €');
     expect(reportHtml(report)).toContain('Ana &amp; &lt;Ion&gt;');
     expect(reportHtml(report)).not.toContain('<Ion>');
   });

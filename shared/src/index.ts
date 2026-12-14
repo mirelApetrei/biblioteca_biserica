@@ -1,6 +1,7 @@
 // Public entry point of the shared package.
 export * from './cover';
 export * from './isbn';
+export * from './money';
 export * from './permissions';
 export * from './schemas';
 export * from './stock';

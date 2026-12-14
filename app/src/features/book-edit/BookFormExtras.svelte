@@ -32,7 +32,7 @@
     gap: var(--space-3);
   }
   .two {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   summary {
     min-height: var(--tap);
@@ -48,6 +48,7 @@
   input,
   select,
   textarea {
+    width: 100%;
     min-height: var(--tap);
     padding: var(--space-2) var(--space-3);
     border: 2px solid var(--color-border);

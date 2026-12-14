@@ -1,11 +1,10 @@
 <!-- Dashboard: totals, low stock list and today's sales (server history + still-queued sales). -->
 <script lang="ts">
-  import type { MovementInput } from '@librarie/shared';
+  import { currencyOf, formatTotal, type MovementInput } from '@librarie/shared';
   import { fetchMovements } from '../../api/movements.api';
   import { navigate } from '../../app/router.svelte';
   import { db } from '../../db/db';
   import { ro } from '../../i18n/ro';
-  import { formatMoney } from '../../lib/money';
   import Card from '../../ui/Card.svelte';
   import StockBadge from '../../ui/StockBadge.svelte';
   import { catalog } from '../catalog/catalog.store.svelte';
@@ -23,7 +22,7 @@
       const queued = (await db.outbox.where('kind').equals('movement').toArray())
         .map((i) => i.payload as MovementInput)
         .filter((m) => !known.has(m.clientRequestId));
-      sales = [...server, ...queued].map((m) => ({ ...m, unitPrice: m.unitPrice }));
+      sales = [...server, ...queued].map((m) => ({ ...m, currency: currencyOf(m) }));
     })();
   });
 </script>
@@ -33,11 +32,11 @@
   <div class="tiles">
     <Card><span class="num">{totals.titles}</span><span class="cap">{ro.inventory.titles}</span></Card>
     <Card><span class="num">{totals.copies}</span><span class="cap">{ro.inventory.copies}</span></Card>
-    <Card><span class="num">{formatMoney(totals.value)}</span><span class="cap">{ro.inventory.value}</span></Card>
+    <Card><span class="num">{formatTotal(totals.value)}</span><span class="cap">{ro.inventory.value}</span></Card>
   </div>
   <Card>
     <h2>{ro.inventory.today}</h2>
-    <p class="today">{ro.inventory.todayCount(today.copies)} · <strong>{formatMoney(today.revenue)}</strong></p>
+    <p class="today">{ro.inventory.todayCount(today.copies)} · <strong>{formatTotal(today.revenue)}</strong></p>
   </Card>
   <h2>{ro.inventory.lowList}</h2>
   {#if low.length === 0}

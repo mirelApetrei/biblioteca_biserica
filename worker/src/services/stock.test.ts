@@ -38,6 +38,18 @@ describe('applyMovements', () => {
     expect(writes).toEqual(['create:Movements', 'update:Books']);
   });
 
+  it('records the currency: the one sent, or else the one of the book', async () => {
+    const api = createFakeAirtable({
+      Books: [bookRecord(A, 5), bookRecord(B, 2, { Currency: 'EUR' })],
+      Categories: [],
+      Movements: [],
+    });
+    const deps = { api, kv: createFakeKv() };
+    await applyMovements(deps, [{ ...sale(1), currency: 'EUR' }, sale(2), sale(3, B)], 'Ana');
+    const rows = await api.list('Movements');
+    expect(rows.map((r) => r.fields.Currency)).toEqual(['EUR', 'RON', 'EUR']);
+  });
+
   it('ignores a request id that was already applied (idempotent retry)', async () => {
     const deps = setup();
     await applyMovements(deps, [sale(1)], 'Ana');

@@ -1,10 +1,18 @@
 // Pure calculations for the inventory dashboard.
-import { type Book, type MovementType, stockStatus } from '@librarie/shared';
+import {
+  type Book,
+  type Currency,
+  currencyOf,
+  type Money,
+  type MovementType,
+  stockStatus,
+  sumMoney,
+} from '@librarie/shared';
 
 export interface InventoryTotals {
   titles: number;
   copies: number;
-  value: number;
+  value: Money;
 }
 
 /** Counts titles, copies on the shelf and stock value for visible (active) books. */
@@ -14,7 +22,7 @@ export function inventoryTotals(books: readonly Book[]): InventoryTotals {
   return {
     titles: active.length,
     copies: positive.reduce((sum, b) => sum + b.stock, 0),
-    value: positive.reduce((sum, b) => sum + b.stock * b.price, 0),
+    value: sumMoney(positive.map((b) => ({ amount: b.stock * b.price, currency: currencyOf(b) }))),
   };
 }
 
@@ -29,6 +37,7 @@ export interface SaleLike {
   type: MovementType;
   quantity: number;
   unitPrice: number;
+  currency: Currency;
   occurredAt: string;
 }
 
@@ -40,6 +49,8 @@ export function salesToday(movements: readonly SaleLike[], now: Date) {
   );
   return {
     copies: today.reduce((sum, m) => sum + m.quantity, 0),
-    revenue: today.reduce((sum, m) => sum + m.quantity * m.unitPrice, 0),
+    revenue: sumMoney(
+      today.map((m) => ({ amount: m.quantity * m.unitPrice, currency: m.currency })),
+    ),
   };
 }

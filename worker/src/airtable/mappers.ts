@@ -3,6 +3,8 @@ import {
   type Book,
   type BookFields,
   type Category,
+  CURRENCIES,
+  type Currency,
   LANGUAGES,
   META_SOURCES,
   type MovementInput,
@@ -38,6 +40,7 @@ export function recordToBook(r: AirtableRecord): Book {
     categoryId: Array.isArray(category) ? (category[0] ?? null) : null,
     description: str(f[BOOK.description]),
     price: num(f[BOOK.price]),
+    currency: pick(f[BOOK.currency], CURRENCIES, 'RON'),
     stock: num(f[BOOK.stock]),
     lowStockAt: typeof f[BOOK.lowStockAt] === 'number' ? (f[BOOK.lowStockAt] as number) : 1,
     location: str(f[BOOK.location]),
@@ -67,6 +70,7 @@ export function bookFieldsToAirtable(input: Partial<BookFields>): Fields {
     set(BOOK.category, input.categoryId ? [input.categoryId] : []);
   if (input.description !== undefined) set(BOOK.description, input.description);
   if (input.price !== undefined) set(BOOK.price, input.price);
+  if (input.currency !== undefined) set(BOOK.currency, input.currency);
   if (input.lowStockAt !== undefined) set(BOOK.lowStockAt, input.lowStockAt);
   if (input.location !== undefined) set(BOOK.location, input.location);
   if (input.metaSource !== undefined) set(BOOK.metaSource, input.metaSource);
@@ -93,12 +97,17 @@ export function recordToCategory(r: AirtableRecord): Category {
 }
 
 /** A validated movement -> Airtable fields for the Movements table. */
-export function movementToAirtable(m: MovementInput, staffName: string): Fields {
+export function movementToAirtable(
+  m: MovementInput,
+  currency: Currency,
+  staffName: string,
+): Fields {
   return {
     [MOVEMENT.book]: [m.bookId],
     [MOVEMENT.type]: m.type,
     [MOVEMENT.quantity]: m.quantity,
     [MOVEMENT.unitPrice]: m.unitPrice,
+    [MOVEMENT.currency]: currency,
     [MOVEMENT.payment]: m.payment,
     [MOVEMENT.occurredAt]: m.occurredAt,
     [MOVEMENT.staffName]: staffName,

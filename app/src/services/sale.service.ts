@@ -1,6 +1,7 @@
 // Sales, restocks and corrections: update stock locally at once, queue the change for the server.
 import {
   type Book,
+  currencyOf,
   type MovementInput,
   type MovementType,
   type Payment,
@@ -31,6 +32,7 @@ export async function recordMovement(book: Book, draft: MovementDraft, now = Dat
     type: draft.type,
     quantity: draft.quantity,
     unitPrice: book.price,
+    currency: currencyOf(book),
     payment: draft.type === 'Sale' ? draft.payment : undefined,
     occurredAt: new Date(now).toISOString(),
     note: draft.note ?? '',

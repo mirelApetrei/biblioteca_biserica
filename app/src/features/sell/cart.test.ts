@@ -4,7 +4,7 @@ import { makeBook } from '../../services/fixtures';
 import { addToCart, cartItems, cartTotals } from './cart';
 
 const a = makeBook({ id: 'recAAAAAAAAAAAAAA', price: 10 });
-const b = makeBook({ id: 'recBBBBBBBBBBBBBB', price: 25 });
+const b = makeBook({ id: 'recBBBBBBBBBBBBBB', price: 25, currency: 'EUR' });
 const byId = (id: string) => [a, b].find((x) => x.id === id);
 
 describe('cart', () => {
@@ -16,7 +16,7 @@ describe('cart', () => {
       { bookId: a.id, quantity: 2 },
       { bookId: b.id, quantity: 1 },
     ]);
-    expect(cartTotals(cartItems(lines, byId))).toEqual({ copies: 3, total: 45 });
+    expect(cartTotals(cartItems(lines, byId))).toEqual({ copies: 3, total: { RON: 20, EUR: 25 } });
   });
 
   it('skips books that are no longer in the catalog', () => {
