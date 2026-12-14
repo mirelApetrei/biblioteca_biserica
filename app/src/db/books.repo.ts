@@ -7,6 +7,11 @@ export function findByIsbn(isbn: string): Promise<Book | undefined> {
   return db.books.where('isbn').equals(isbn).first();
 }
 
+/** All categories in display order (sorted here because `sortOrder` has no database index). */
+export function listCategories(): Promise<Category[]> {
+  return db.categories.toCollection().sortBy('sortOrder');
+}
+
 /** Replaces all server books (temporary offline books are kept). */
 export async function replaceCatalog(books: Book[], categories: Category[]): Promise<void> {
   await db.transaction('rw', db.books, db.categories, async () => {

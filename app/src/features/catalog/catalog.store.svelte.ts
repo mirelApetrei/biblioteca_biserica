@@ -1,6 +1,7 @@
 // Reactive view of the local catalog (Dexie liveQuery) plus the current filters.
 import type { Book, Category, StockStatus } from '@librarie/shared';
 import { liveQuery } from 'dexie';
+import { listCategories } from '../../db/books.repo';
 import { db } from '../../db/db';
 import { type CatalogFilter, filterBooks } from '../../services/search';
 
@@ -28,9 +29,7 @@ class CatalogStore {
       this.books = rows;
       this.loaded = true;
     });
-    liveQuery(() => db.categories.orderBy('sortOrder').toArray()).subscribe(
-      (rows) => (this.categories = rows),
-    );
+    liveQuery(listCategories).subscribe((rows) => (this.categories = rows));
   }
 
   /** Finds a book by id in the local copy. */
