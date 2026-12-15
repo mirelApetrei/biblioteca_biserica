@@ -14,7 +14,7 @@
   import { catalog } from '../catalog/catalog.store.svelte';
   import CameraView from '../scan/CameraView.svelte';
   import { sync } from '../sync/sync.store.svelte';
-  import { cartItems, cartTotals } from './cart';
+  import { cartItems, cartTotals, inCart } from './cart';
   import { cart } from './cart.store.svelte';
   import PaymentPicker from './PaymentPicker.svelte';
 
@@ -46,6 +46,11 @@
 
   function scanned(isbn: string) {
     const book = catalog.books.find((b) => b.isbn === isbn && b.active);
+    if (book && inCart(cart.lines, book.id)) {
+      message = ro.sell.alreadyInCart(book.title);
+      unknownIsbn = '';
+      return;
+    }
     if (book) return add(book.id, book.title);
     unknownIsbn = isbn;
     message = ro.sell.unknown(isbn);

@@ -12,6 +12,12 @@ export function addToCart(lines: readonly CartLine[], bookId: string): CartLine[
   return [{ bookId, quantity }, ...lines.filter((l) => l.bookId !== bookId)];
 }
 
+/** True when the book is already in the basket. A camera scan then adds nothing: cameras can
+ * read the same barcode twice, so more copies are added only with the + button. */
+export function inCart(lines: readonly CartLine[], bookId: string): boolean {
+  return lines.some((l) => l.bookId === bookId);
+}
+
 /** Basket lines joined with their books. Books that left the catalog are skipped. */
 export function cartItems(lines: readonly CartLine[], byId: (id: string) => Book | undefined) {
   return lines.flatMap((line) => {

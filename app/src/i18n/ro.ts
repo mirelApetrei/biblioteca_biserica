@@ -78,9 +78,12 @@ export const ro = {
     undo: 'Anulează',
     undone: 'Vânzarea a fost anulată.',
     quickTitle: 'Vinde',
-    quickHint: 'Îndreaptă camera spre codul de bare. Poți scana mai multe cărți la rând.',
+    quickHint:
+      'Îndreaptă camera spre codul de bare. Poți scana mai multe cărți la rând. Pentru mai multe exemplare din aceeași carte, apasă +.',
     startCamera: 'Pornește camera',
     added: (title: string) => `✓ ${title}`,
+    alreadyInCart: (title: string) =>
+      `${title} este deja în listă. Pentru încă un exemplar, apasă +.`,
     unknown: (isbn: string) => `Cartea cu codul ${isbn} nu este în catalog. Caut-o după titlu.`,
     addUnknown: 'Adaugă cartea în catalog',
     search: 'Sau scrie titlul cărții',
