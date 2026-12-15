@@ -13,6 +13,7 @@ export const ro = {
     error: 'A apărut o eroare. Încearcă din nou.',
     offlineAction: 'Ești offline. Încearcă din nou când ai internet.',
   },
+  theme: { toDark: 'Temă întunecată', toLight: 'Temă luminoasă' },
   nav: { catalog: 'Catalog', sell: 'Vinde', inventory: 'Inventar', settings: 'Setări' },
   auth: {
     title: 'Autentificare',
@@ -178,6 +179,38 @@ export const ro = {
     today: 'Vânzări astăzi',
     todayCount: (n: number) => (n === 1 ? '1 exemplar vândut' : `${n} exemplare vândute`),
     needsReview: 'De verificat',
+  },
+  review: {
+    title: 'Vânzări de confirmat',
+    historyTitle: 'Istoric vânzări',
+    historyHint:
+      'Vânzările confirmate, cele mai noi primele. Lista completă e în Airtable, tabela Movements.',
+    historyNone: 'Nicio vânzare confirmată încă.',
+    staffHint: 'Aceste vânzări așteaptă confirmarea administratorului.',
+    none: 'Nicio vânzare nu așteaptă confirmarea.',
+    bannerAdmin: (n: number) =>
+      n === 1 ? '1 vânzare așteaptă confirmarea ta' : `${n} vânzări așteaptă confirmarea ta`,
+    bannerStaff: (n: number) =>
+      n === 1
+        ? '1 vânzare a ta așteaptă confirmarea administratorului'
+        : `${n} vânzări ale tale așteaptă confirmarea administratorului`,
+    status: { Pending: 'În așteptare', Confirmed: 'Confirmată', Cancelled: 'Anulată' },
+    day: (day: string) =>
+      new Date(`${day}T12:00:00Z`).toLocaleDateString('ro-RO', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+      }),
+    summary: (day: string, copies: number, total: string) =>
+      `${day}: ${copies === 1 ? '1 carte' : `${copies} cărți`} · ${total}`,
+    confirm: (copies: number) =>
+      copies === 1 ? 'Confirmă vânzarea' : `Confirmă cele ${copies} cărți`,
+    cancel: 'Anulează',
+    cancelAsk: (title: string) =>
+      `Anulezi vânzarea „${title}”? Cartea revine în stoc și vânzarea nu mai contează.`,
+    confirmed: 'Vânzări înregistrate.',
+    cancelled: 'Vânzare anulată. Cartea a revenit în stoc.',
+    deletedBook: 'Carte ștearsă',
   },
   settings: {
     title: 'Setări',

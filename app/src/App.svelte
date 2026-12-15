@@ -12,10 +12,15 @@
   import { handleIsbn, scanner } from './features/scan/scanner.svelte';
   import ScannerOverlay from './features/scan/ScannerOverlay.svelte';
   import ReportPage from './features/report/ReportPage.svelte';
+  import ConfirmPage from './features/review/ConfirmPage.svelte';
+  import HistoryPage from './features/review/HistoryPage.svelte';
+  import PendingBanner from './features/review/PendingBanner.svelte';
+  import { review } from './features/review/review.store.svelte';
   import SellPage from './features/sell/SellPage.svelte';
   import SettingsPage from './features/settings/SettingsPage.svelte';
   import SyncIndicator from './features/sync/SyncIndicator.svelte';
   import { sync } from './features/sync/sync.store.svelte';
+  import ThemeToggle from './ui/ThemeToggle.svelte';
   import Toast from './ui/Toast.svelte';
 
   let started = false;
@@ -26,6 +31,13 @@
       sync.start();
       void auth.refresh();
     }
+  });
+
+  // A different person signed in on this phone: forget the previous one's waiting sales, load theirs.
+  $effect(() => {
+    const email = auth.user?.email;
+    review.reset();
+    if (email) void review.refresh();
   });
 
   const tabs = $derived([
@@ -41,12 +53,18 @@
 {:else}
   <header class="top">
     <strong>{ro.appName}</strong>
-    <SyncIndicator />
+    <div class="actions">
+      <ThemeToggle />
+      <SyncIndicator />
+    </div>
   </header>
+  <PendingBanner />
   <main>
     {#if route.name === 'book'}<BookDetailPage />
     {:else if auth.canSell && route.name === 'sell'}<SellPage />
     {:else if auth.isAdmin && route.name === 'report'}<ReportPage />
+    {:else if auth.canSell && route.name === 'confirm'}<ConfirmPage />
+    {:else if auth.isAdmin && route.name === 'history'}<HistoryPage />
     {:else if auth.isAdmin && (route.name === 'bookNew' || route.name === 'bookEdit')}<BookFormPage />
     {:else if route.name === 'inventory'}<InventoryPage />
     {:else if route.name === 'settings'}<SettingsPage />
@@ -76,6 +94,11 @@
     padding: calc(var(--safe-top) + var(--space-2)) var(--space-4) var(--space-2);
     background: var(--color-bg);
     border-bottom: 1px solid var(--color-border);
+  }
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
   }
   main {
     max-width: 900px;

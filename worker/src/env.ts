@@ -25,6 +25,8 @@ export interface Env {
   IMAGE_STORE: string;
   /** First day (a Monday, YYYY-MM-DD) of the first two-week report period. */
   REPORT_START: string;
+  /** Address of the app, used in emails. */
+  APP_URL?: string;
 }
 
 export type AppEnv = { Bindings: Env; Variables: { user: SessionUser } };

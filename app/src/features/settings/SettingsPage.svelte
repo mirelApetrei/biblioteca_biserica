@@ -56,7 +56,9 @@
     </Card>
   {/if}
   {#if auth.isAdmin}
-    <Button full onclick={() => navigate('/report')}>{ro.settings.report}</Button>
+    <Button full onclick={() => navigate('/confirm')}>{ro.review.title}</Button>
+    <Button variant="secondary" full onclick={() => navigate('/history')}>{ro.review.historyTitle}</Button>
+    <Button variant="secondary" full onclick={() => navigate('/report')}>{ro.settings.report}</Button>
     <Button variant="secondary" full onclick={refresh}>{ro.settings.refreshAirtable}</Button>
   {/if}
   <InstallGuide />

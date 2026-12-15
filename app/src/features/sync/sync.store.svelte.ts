@@ -4,6 +4,7 @@ import { db } from '../../db/db';
 import { syncCatalog } from '../../services/catalog.service';
 import { flushOutbox } from '../../services/outbox.service';
 import { auth } from '../auth/auth.store.svelte';
+import { review } from '../review/review.store.svelte';
 
 class SyncStore {
   online = $state(navigator.onLine);
@@ -38,6 +39,7 @@ class SyncStore {
     try {
       const outcome = await flushOutbox();
       if (!outcome.stopped) await syncCatalog();
+      await review.refresh();
     } catch {
       // Offline or server hiccup: the outbox keeps everything, we retry on the next trigger.
     } finally {

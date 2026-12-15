@@ -16,6 +16,8 @@ MONTHLY_CALL_LIMIT = "1000"
 IMAGE_STORE = "kv"
 # Monday on which the first two-week report period starts.
 REPORT_START = "2026-12-14"
+# Address of the app, used in emails.
+APP_URL = "https://mirelapetrei.github.io/biblioteca_biserica/"
 
 [[kv_namespaces]]
 binding = "KV"
@@ -32,4 +34,5 @@ new_sqlite_classes = ["LoginGate"]
 
 [triggers]
 # Daily at 03:00 UTC: refresh from Airtable and, every two weeks, email the report.
-crons = ["0 3 * * *"]
+# Also at 06:00 and 07:00 UTC: whichever is 08:00 in Germany emails the sales waiting for confirmation.
+crons = ["0 3 * * *", "0 6,7 * * *"]

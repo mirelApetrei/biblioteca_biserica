@@ -8,6 +8,7 @@ import {
   LANGUAGES,
   META_SOURCES,
   type MovementInput,
+  type SaleStatus,
 } from '@librarie/shared';
 import type { AirtableRecord } from './client';
 import { BOOK, CATEGORY, MOVEMENT } from './tables';
@@ -105,6 +106,7 @@ export function movementToAirtable(
   m: MovementInput,
   currency: Currency,
   staffName: string,
+  status: SaleStatus = 'Confirmed',
 ): Fields {
   return {
     [MOVEMENT.book]: [m.bookId],
@@ -112,6 +114,7 @@ export function movementToAirtable(
     [MOVEMENT.quantity]: m.quantity,
     [MOVEMENT.unitPrice]: m.unitPrice,
     [MOVEMENT.currency]: currency,
+    [MOVEMENT.status]: status,
     [MOVEMENT.payment]: m.payment,
     [MOVEMENT.occurredAt]: m.occurredAt,
     [MOVEMENT.staffName]: staffName,

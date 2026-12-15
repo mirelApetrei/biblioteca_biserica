@@ -9,6 +9,8 @@ export type RouteName =
   | 'report'
   | 'inventory'
   | 'settings'
+  | 'confirm'
+  | 'history'
   | 'notFound';
 
 export interface RouteMatch {
@@ -26,6 +28,8 @@ const TABLE: { name: RouteName; pattern: RegExp; keys: string[] }[] = [
   { name: 'report', pattern: /^\/report$/, keys: [] },
   { name: 'inventory', pattern: /^\/inventory$/, keys: [] },
   { name: 'settings', pattern: /^\/settings$/, keys: [] },
+  { name: 'confirm', pattern: /^\/confirm$/, keys: [] },
+  { name: 'history', pattern: /^\/history$/, keys: [] },
 ];
 
 /** Matches a location hash (with or without "#") to a route. Empty hash means the catalog. */

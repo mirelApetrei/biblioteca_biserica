@@ -20,7 +20,7 @@ export const movementRoutes = new Hono<AppEnv>()
       throw new AppError(403, 'admin_only');
     }
     const deps = { api: createAirtable(c.env), kv: c.env.KV };
-    return c.json({ results: await applyMovements(deps, body.movements, user.name) });
+    return c.json({ results: await applyMovements(deps, body.movements, user) });
   })
   .get('/', async (c) => {
     const bookId = c.req.query('bookId');

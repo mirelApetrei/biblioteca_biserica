@@ -205,4 +205,29 @@ describe('permissions', () => {
     const { token } = await login(env, ADMIN);
     expect((await call(env, 'GET', '/usage', undefined, token)).status).toBe(200);
   });
+
+  it('lets only the admin confirm sales, and each librarian see only their own', async () => {
+    const env = await makeEnv();
+    const staff = await login(env, STAFF);
+    const viewer = await login(env, VIEWER);
+    const admin = await login(env, ADMIN);
+    const ids = { ids: ['recAAAAAAAAAAAAAA'] };
+    expect((await call(env, 'GET', '/sales/pending', undefined, viewer.token)).status).toBe(403);
+    expect((await call(env, 'POST', '/sales/confirm', ids, staff.token)).status).toBe(403);
+    expect((await call(env, 'POST', '/sales/cancel', ids, staff.token)).status).toBe(403);
+    await env.KV.put(
+      'sales:pending',
+      JSON.stringify([
+        { id: 'recS1', staffEmail: 'ana@example.com' },
+        { id: 'recS2', staffEmail: 'dan@example.com' },
+      ]),
+    );
+    const own = await call(env, 'GET', '/sales/pending', undefined, staff.token);
+    expect(((await own.json()) as { sales: { id: string }[] }).sales.map((m) => m.id)).toEqual([
+      'recS1',
+    ]);
+    const all = await call(env, 'GET', '/sales/pending', undefined, admin.token);
+    expect(((await all.json()) as { sales: unknown[] }).sales).toHaveLength(2);
+    expect((await call(env, 'POST', '/sales/notices', undefined, viewer.token)).status).toBe(200);
+  });
 });

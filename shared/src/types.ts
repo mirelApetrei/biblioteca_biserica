@@ -15,6 +15,17 @@ export type Payment = (typeof PAYMENTS)[number];
 /** Prices are in lei or euro; there is no conversion between them. */
 export const CURRENCIES = ['RON', 'EUR'] as const;
 export type Currency = (typeof CURRENCIES)[number];
+/** A librarian's sale waits for the admin (Pending) until confirmed or cancelled. */
+export const SALE_STATUSES = ['Pending', 'Confirmed', 'Cancelled'] as const;
+export type SaleStatus = (typeof SALE_STATUSES)[number];
+
+/** A short message for one user, shown the next time they open the app. */
+export interface Notice {
+  id: string;
+  text: string;
+  at: string;
+}
+
 /** A total per currency. */
 export type Money = Partial<Record<Currency, number>>;
 
@@ -75,6 +86,10 @@ export interface Movement {
   staffName: string;
   clientRequestId: string;
   note: string;
+  /** Missing on older movements: they count as confirmed. */
+  status?: SaleStatus;
+  /** Who sold it, for the "confirmed" message (pending sales only). */
+  staffEmail?: string;
 }
 
 /** The cached catalog served by GET /catalog. */

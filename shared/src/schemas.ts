@@ -89,6 +89,11 @@ export const MovementInputSchema = v.pipe(
   v.check((m) => m.type === 'Adjustment' || m.quantity > 0, 'Quantity must be positive'),
 );
 
+/** POST /sales/confirm and /sales/cancel: the sales the admin decided on. */
+export const SaleDecisionSchema = v.object({
+  ids: v.pipe(v.array(RecordIdSchema), v.minLength(1), v.maxLength(100)),
+});
+
 /** POST /movements: up to 10 movements per request. */
 export const MovementsBodySchema = v.object({
   movements: v.pipe(v.array(MovementInputSchema), v.minLength(1), v.maxLength(10)),

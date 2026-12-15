@@ -10,6 +10,12 @@
     <link rel="icon" href="icons/icon-192.png" sizes="192x192" />
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
     <title>PhilaBooks</title>
+    <script>
+      // Picks the light or dark look before the page appears, so it does not flash.
+      const saved = localStorage.getItem('librarie.theme');
+      const dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    </script>
   </head>
   <body>
     <div id="app"></div>

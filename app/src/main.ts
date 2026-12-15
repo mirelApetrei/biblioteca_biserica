@@ -7,8 +7,10 @@ import { startRouter } from './app/router.svelte';
 import { auth } from './features/auth/auth.store.svelte';
 import './ui/styles/tokens.css';
 import './ui/styles/base.css';
+import { theme } from './ui/theme.svelte';
 
 configureHttp({ getToken: () => auth.token, onUnauthorized: () => auth.logout() });
+theme.start();
 auth.restore();
 startRouter();
 registerSW({ immediate: true });

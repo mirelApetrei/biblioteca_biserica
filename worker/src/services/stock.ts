@@ -5,20 +5,27 @@ import {
   type Movement,
   type MovementInput,
   type MovementResult,
+  type SaleStatus,
+  type SessionUser,
   stockDelta,
 } from '@librarie/shared';
 import { movementToAirtable, recordToBook } from '../airtable/mappers';
 import { BOOK, TABLES } from '../airtable/tables';
 import { getApplied, markApplied } from './idempotency';
+import { addPendingSales } from './pending-sales';
 import { addRecentMovements } from './recent-movements';
 import { type Deps, loadSnapshot, upsertBooks } from './snapshot';
 
-/** Applies movements idempotently. Results are aligned with `inputs`. */
+/** Applies movements idempotently. Results are aligned with `inputs`.
+ * A librarian's sale changes the stock at once but waits for the admin's confirmation. */
 export async function applyMovements(
   deps: Deps,
   inputs: MovementInput[],
-  staffName: string,
+  staff: Pick<SessionUser, 'name' | 'email' | 'role'>,
 ): Promise<MovementResult[]> {
+  const staffName = staff.name;
+  const statusOf = (m: MovementInput): SaleStatus =>
+    m.type === 'Sale' && staff.role !== 'admin' ? 'Pending' : 'Confirmed';
   const snapshot = await loadSnapshot(deps);
   const stock = new Map(snapshot.books.map((b) => [b.id, b.stock]));
   // An app that was not updated yet sends no currency: the book's own one applies.
@@ -56,7 +63,9 @@ export async function applyMovements(
   // Call 1: ledger rows.
   const created = await deps.api.create(
     TABLES.movements,
-    todo.map(({ input }) => movementToAirtable(input, currencyFor(input), staffName)),
+    todo.map(({ input }) =>
+      movementToAirtable(input, currencyFor(input), staffName, statusOf(input)),
+    ),
   );
 
   const running = new Map(stock);
@@ -79,6 +88,8 @@ export async function applyMovements(
       staffName,
       clientRequestId: input.clientRequestId,
       note: input.note ?? '',
+      status: statusOf(input),
+      ...(statusOf(input) === 'Pending' ? { staffEmail: staff.email } : {}),
     });
   }
 
@@ -90,5 +101,9 @@ export async function applyMovements(
   );
   await upsertBooks(deps.kv, snapshot, updated.map(recordToBook));
   await addRecentMovements(deps.kv, recent);
+  await addPendingSales(
+    deps.kv,
+    recent.filter((m) => m.status === 'Pending'),
+  );
   return results;
 }
