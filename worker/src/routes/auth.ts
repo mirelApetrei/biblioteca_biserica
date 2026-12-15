@@ -13,8 +13,8 @@ import { findUser } from '../services/users';
 
 const codeMail = (to: string, code: string) => ({
   to,
-  subject: `${code} este codul tău pentru Librăria`,
-  text: `Codul tău de intrare în Librăria este: ${code}\n\nEste valabil 10 minute. Dacă nu ai cerut tu codul, ignoră acest mesaj.`,
+  subject: `${code} este codul tău pentru PhilaBooks`,
+  text: `Codul tău de intrare în PhilaBooks este: ${code}\n\nEste valabil 10 minute. Dacă nu ai cerut tu codul, ignoră acest mesaj.`,
 });
 
 export const authRoutes = new Hono<AppEnv>()

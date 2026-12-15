@@ -13,16 +13,16 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       manifest: {
-        name: 'Librăria',
-        short_name: 'Librăria',
+        name: 'PhilaBooks',
+        short_name: 'PhilaBooks',
         description: 'Gestiunea librăriei bisericii',
         lang: 'ro',
         start_url: base,
         scope: base,
         display: 'standalone',
         background_color: '#f7f7fb',
-        theme_color: '#4f46e5',
-        // Placeholder icons: generate them with `npm run icons -w app`, replace with your logo later.
+        theme_color: '#4338ca',
+        // Drawn by app/scripts/make-icons.mjs.
         icons: [
           { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' },

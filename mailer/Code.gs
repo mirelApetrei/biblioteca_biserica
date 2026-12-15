@@ -7,7 +7,7 @@ function doPost(e) {
     const expected = PropertiesService.getScriptProperties().getProperty('MAIL_KEY');
     const mail = JSON.parse(e.postData.contents);
     if (!expected || mail.key !== expected) return reply({ ok: false, error: 'bad_key' });
-    const options = { name: 'Librăria' };
+    const options = { name: 'PhilaBooks' };
     if (mail.html) options.htmlBody = mail.html;
     MailApp.sendEmail(mail.to, mail.subject, mail.text, options);
     return reply({ ok: true });
@@ -27,7 +27,7 @@ function reply(body) {
 function testMail() {
   MailApp.sendEmail(
     Session.getEffectiveUser().getEmail(),
-    'Test Librăria',
+    'Test PhilaBooks',
     'Emailul funcționează.',
   );
 }

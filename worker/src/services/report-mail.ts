@@ -16,7 +16,7 @@ const day = (ms: number) =>
 const range = (r: SalesReport) =>
   `${day(Date.parse(r.from))} – ${day(Date.parse(r.to) - 6 * 60 * 60 * 1000)}`;
 
-export const reportSubject = (r: SalesReport) => `Raport Librăria: ${range(r)}`;
+export const reportSubject = (r: SalesReport) => `Raport PhilaBooks: ${range(r)}`;
 
 /** The three sections, shared by both formats. */
 function sections(r: SalesReport): { title: string; empty: string; rows: [string, string][] }[] {
@@ -44,7 +44,7 @@ export function reportText(r: SalesReport): string {
     const lines = rows.map(([name, value]) => `- ${name}: ${value}`);
     return [title.toUpperCase(), ...(lines.length > 0 ? lines : [empty])].join('\n');
   });
-  return [`Raport Librăria, ${range(r)}`, ...parts].join('\n\n');
+  return [`Raport PhilaBooks, ${range(r)}`, ...parts].join('\n\n');
 }
 
 export function reportHtml(r: SalesReport): string {
@@ -59,5 +59,5 @@ export function reportHtml(r: SalesReport): string {
     const table = `<table style="width:100%;border-collapse:collapse">${body}</table>`;
     return `<h3 style="margin:24px 0 8px">${escapeHtml(title)}</h3>${rows.length > 0 ? table : `<p>${empty}</p>`}`;
   });
-  return `<div style="font-family:sans-serif;max-width:600px"><h2>Raport Librăria</h2><p>${range(r)}</p>${parts.join('')}</div>`;
+  return `<div style="font-family:sans-serif;max-width:600px"><h2>Raport PhilaBooks</h2><p>${range(r)}</p>${parts.join('')}</div>`;
 }

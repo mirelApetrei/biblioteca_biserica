@@ -1,4 +1,4 @@
-# Librăria
+# PhilaBooks
 
 A church bookshop manager: a phone-friendly installable web app (PWA), a small Cloudflare Worker
 that guards the secrets, and Airtable as the database. Everything runs on free plans.

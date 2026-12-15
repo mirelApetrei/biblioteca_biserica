@@ -1,7 +1,7 @@
 // ALL user-facing Romanian text lives here. Edit this file to change any wording.
 
 export const ro = {
-  appName: 'Librăria',
+  appName: 'PhilaBooks',
   common: {
     save: 'Salvează',
     cancel: 'Anulează',
