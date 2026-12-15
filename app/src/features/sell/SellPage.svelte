@@ -1,6 +1,6 @@
 <!-- Quick sale: scan (or search) one or more books, then one button records the whole sale. -->
 <script lang="ts">
-  import { currencyOf, formatMoney, formatTotal, type Payment } from '@librarie/shared';
+  import { type Book, currencyOf, formatMoney, formatTotal, type Payment } from '@librarie/shared';
   import { UNDO_WINDOW_MS } from '../../config';
   import { navigate } from '../../app/router.svelte';
   import { ro } from '../../i18n/ro';
@@ -26,6 +26,7 @@
   let query = $state('');
   let payment = $state<Payment>('Numerar');
   let busy = $state(false);
+  let choices = $state<Book[]>([]);
 
   const items = $derived(cartItems(cart.lines, (id) => catalog.byId(id)));
   const totals = $derived(cartTotals(items));
@@ -45,15 +46,27 @@
   }
 
   function scanned(isbn: string) {
-    const book = catalog.books.find((b) => b.isbn === isbn && b.active);
-    if (book && inCart(cart.lines, book.id)) {
-      message = ro.sell.alreadyInCart(book.title);
-      unknownIsbn = '';
+    const found = catalog.books.filter((b) => b.isbn === isbn && b.active);
+    unknownIsbn = '';
+    // Several books may share an ISBN (for example the same Bible in other covers): ask which.
+    if (found.length > 1) {
+      choices = found;
+      message = ro.sell.chooseOne;
       return;
     }
-    if (book) return add(book.id, book.title);
+    const [book] = found;
+    if (book) return pick(book);
     unknownIsbn = isbn;
     message = ro.sell.unknown(isbn);
+  }
+
+  function pick(book: Book) {
+    choices = [];
+    if (inCart(cart.lines, book.id)) {
+      message = ro.sell.alreadyInCart(book.title);
+      return;
+    }
+    add(book.id, book.title);
   }
 
   function cameraFailed() {
@@ -99,6 +112,18 @@
     <Button variant="secondary" full onclick={() => (camera = true)}>{ro.sell.startCamera}</Button>
   {/if}
   <p class="message" class:warn={unknownIsbn !== ''} role="status">{message}</p>
+  {#if choices.length > 0}
+    <ul class="matches">
+      {#each choices as book (book.id)}
+        <li>
+          <button type="button" onclick={() => pick(book)}>
+            <span><strong>{book.title}</strong><small>{book.subtitle || formatMoney(book.price, currencyOf(book))}</small></span>
+            <span class="plus" aria-hidden="true">＋</span>
+          </button>
+        </li>
+      {/each}
+    </ul>
+  {/if}
   {#if unknownIsbn && auth.isAdmin}
     <Button variant="secondary" full onclick={() => navigate(`/add?isbn=${unknownIsbn}`)}>{ro.sell.addUnknown}</Button>
   {/if}

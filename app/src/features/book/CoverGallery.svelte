@@ -1,4 +1,4 @@
-<!-- Front and back cover side by side (back only if there is a photo). -->
+<!-- Front and back cover, then the inside photos (each only if there is a photo). -->
 <script lang="ts">
   import type { Book } from '@librarie/shared';
   import { ro } from '../../i18n/ro';
@@ -18,16 +18,22 @@
       <figcaption>{ro.book.back}</figcaption>
     </figure>
   {/if}
+  {#each [book.inside1Url, book.inside2Url].filter(Boolean) as url (url)}
+    <figure>
+      <BookCover {url} title={book.title} />
+      <figcaption>{ro.book.inside}</figcaption>
+    </figure>
+  {/each}
 </div>
 
 <style>
   .gallery {
-    display: flex;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-3);
   }
   figure {
     margin: 0;
-    flex: 1;
     max-width: 220px;
   }
   figcaption {

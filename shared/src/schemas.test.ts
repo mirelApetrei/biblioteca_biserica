@@ -55,6 +55,7 @@ describe('schemas', () => {
     expect(parsed.success && parsed.output.isbn).toBe('9780306406157');
     expect(v.safeParse(CreateBookSchema, { ...book, isbn: '123' }).success).toBe(false);
     expect(parsed.success && parsed.output.currency).toBe('RON');
+    expect(parsed.success && parsed.output.inside1Url).toBe('');
     expect(v.safeParse(CreateBookSchema, { ...book, currency: 'USD' }).success).toBe(false);
   });
 

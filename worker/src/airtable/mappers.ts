@@ -47,6 +47,8 @@ export function recordToBook(r: AirtableRecord): Book {
     metaSource: pick(f[BOOK.metaSource], META_SOURCES, 'Manual'),
     coverFrontUrl: str(f[BOOK.coverFrontUrl]),
     coverBackUrl: str(f[BOOK.coverBackUrl]),
+    inside1Url: str(f[BOOK.inside1Url]),
+    inside2Url: str(f[BOOK.inside2Url]),
     active: f[BOOK.active] === true,
     modifiedAt: str(f[BOOK.modifiedAt]) || r.createdTime,
   };
@@ -76,6 +78,8 @@ export function bookFieldsToAirtable(input: Partial<BookFields>): Fields {
   if (input.metaSource !== undefined) set(BOOK.metaSource, input.metaSource);
   addCover(out, BOOK.coverFrontUrl, BOOK.coverFront, input.coverFrontUrl);
   addCover(out, BOOK.coverBackUrl, BOOK.coverBack, input.coverBackUrl);
+  addCover(out, BOOK.inside1Url, BOOK.inside1, input.inside1Url);
+  addCover(out, BOOK.inside2Url, BOOK.inside2, input.inside2Url);
   return out;
 }
 

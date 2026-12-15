@@ -34,6 +34,8 @@ function candidate(f: BookFormState) {
     metaSource: f.metaSource,
     coverFrontUrl: f.coverFrontUrl,
     coverBackUrl: f.coverBackUrl,
+    inside1Url: f.inside1Url,
+    inside2Url: f.inside2Url,
   };
 }
 

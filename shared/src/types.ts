@@ -49,6 +49,9 @@ export interface BookFields {
   metaSource: MetaSource;
   coverFrontUrl: string;
   coverBackUrl: string;
+  /** Two optional photos of the pages inside. */
+  inside1Url: string;
+  inside2Url: string;
 }
 
 /** A book as stored in Airtable and in the local catalog. */

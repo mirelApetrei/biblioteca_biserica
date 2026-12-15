@@ -7,7 +7,7 @@ import { enqueue } from '../db/outbox.repo';
 
 /** Shows the book in the catalog right away and queues it for the server. */
 export async function queueNewBook(input: CreateBookInput, now = Date.now()): Promise<void> {
-  const { stock, clientRequestId, ...fields } = input;
+  const { stock, clientRequestId, allowSameIsbn: _sameIsbn, ...fields } = input;
   const temp: Book = {
     ...fields,
     id: `${TEMP_PREFIX}${clientRequestId}`,

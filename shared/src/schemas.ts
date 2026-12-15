@@ -44,6 +44,8 @@ const bookEntries = {
   metaSource: v.picklist(META_SOURCES),
   coverFrontUrl: text(300),
   coverBackUrl: text(300),
+  inside1Url: text(300),
+  inside2Url: text(300),
 };
 
 /** Body of one new book. `stock` is the initial quantity. */
@@ -51,6 +53,10 @@ export const CreateBookSchema = v.object({
   ...bookEntries,
   // Books queued by an older version of the app have no currency: they are in lei.
   currency: v.optional(v.picklist(CURRENCIES), 'RON'),
+  inside1Url: v.optional(text(300), ''),
+  inside2Url: v.optional(text(300), ''),
+  /** The admin confirmed it is a different book that shares the ISBN (e.g. another Bible cover). */
+  allowSameIsbn: v.optional(v.boolean()),
   stock: int(0, 9999),
   clientRequestId: v.pipe(v.string(), v.uuid()),
 });

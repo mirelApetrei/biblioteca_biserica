@@ -27,6 +27,8 @@ export interface BookFormState {
   metaSource: MetaSource;
   coverFrontUrl: string;
   coverBackUrl: string;
+  inside1Url: string;
+  inside2Url: string;
 }
 
 export type FormErrors = Partial<Record<keyof BookFormState, string>>;
@@ -52,6 +54,8 @@ export function emptyForm(currency: Currency = 'EUR'): BookFormState {
     metaSource: 'Manual',
     coverFrontUrl: '',
     coverBackUrl: '',
+    inside1Url: '',
+    inside2Url: '',
   };
 }
 
@@ -76,6 +80,21 @@ export function formFromBook(b: Book): BookFormState {
     metaSource: b.metaSource,
     coverFrontUrl: b.coverFrontUrl,
     coverBackUrl: b.coverBackUrl,
+    // Books saved before inside photos existed have none.
+    inside1Url: b.inside1Url ?? '',
+    inside2Url: b.inside2Url ?? '',
+  };
+}
+
+/** A new book that starts as a copy of a similar one: same details, its own photos and count. */
+export function formLikeBook(b: Book): BookFormState {
+  return {
+    ...formFromBook(b),
+    stock: '1',
+    coverFrontUrl: '',
+    coverBackUrl: '',
+    inside1Url: '',
+    inside2Url: '',
   };
 }
 

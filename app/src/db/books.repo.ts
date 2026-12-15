@@ -2,6 +2,11 @@
 import type { Book, Category } from '@librarie/shared';
 import { db, isTempId } from './db';
 
+/** All catalog books with this ISBN (different editions or covers may share one). */
+export function findAllByIsbn(isbn: string): Promise<Book[]> {
+  return db.books.where('isbn').equals(isbn).toArray();
+}
+
 /** Finds a catalog book by normalized ISBN-13. */
 export function findByIsbn(isbn: string): Promise<Book | undefined> {
   return db.books.where('isbn').equals(isbn).first();

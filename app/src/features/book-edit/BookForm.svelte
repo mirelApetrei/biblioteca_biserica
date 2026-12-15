@@ -6,18 +6,18 @@
   import type { BookFormState, FormErrors } from './book-form';
   import BookFormExtras from './BookFormExtras.svelte';
   import CoverPicker from './CoverPicker.svelte';
+  import type { PhotoFiles } from '../../services/cover.service';
 
   interface Props {
     form: BookFormState;
     errors: FormErrors;
     categories: Category[];
     showStock: boolean;
-    front: File | null;
-    back: File | null;
+    photos: PhotoFiles;
     busy: boolean;
     onsubmit: () => void;
   }
-  let { form = $bindable(), errors, categories, showStock, front = $bindable(), back = $bindable(), busy, onsubmit }: Props = $props();
+  let { form = $bindable(), errors, categories, showStock, photos = $bindable(), busy, onsubmit }: Props = $props();
 </script>
 
 <form
@@ -27,9 +27,16 @@
   }}
 >
   <div class="covers">
-    <CoverPicker label={ro.form.coverFront} existingUrl={form.coverFrontUrl} bind:file={front} />
-    <CoverPicker label={ro.form.coverBack} existingUrl={form.coverBackUrl} bind:file={back} />
+    <CoverPicker label={ro.form.coverFront} existingUrl={form.coverFrontUrl} bind:file={photos.coverFrontUrl} />
+    <CoverPicker label={ro.form.coverBack} existingUrl={form.coverBackUrl} bind:file={photos.coverBackUrl} />
   </div>
+  <details class="inside" open={!!(form.inside1Url || form.inside2Url)}>
+    <summary>{ro.form.insidePhotos}</summary>
+    <div class="covers">
+      <CoverPicker label={ro.form.inside1} existingUrl={form.inside1Url} bind:file={photos.inside1Url} />
+      <CoverPicker label={ro.form.inside2} existingUrl={form.inside2Url} bind:file={photos.inside2Url} />
+    </div>
+  </details>
 
   <label>{ro.form.title}
     <input bind:value={form.title} aria-invalid={!!errors.title} />
@@ -84,6 +91,16 @@
   }
   .two {
     align-items: start;
+  }
+  .inside summary {
+    min-height: var(--tap);
+    display: flex;
+    align-items: center;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .inside .covers {
+    margin-top: var(--space-2);
   }
   .price {
     display: grid;

@@ -6,7 +6,8 @@ import { AppError } from '../lib/errors';
 import { getApplied, markApplied } from './idempotency';
 import { type Deps, loadSnapshot, upsertBooks } from './snapshot';
 
-/** Creates books; skips repeats (same request id) and ISBNs already in the catalog. */
+/** Creates books; skips repeats (same request id) and ISBNs already in the catalog,
+ * unless the admin confirmed it is a different book with the same ISBN. */
 export async function createBooks(
   deps: Deps,
   inputs: CreateBookInput[],
@@ -23,7 +24,7 @@ export async function createBooks(
     const existing = prior && snapshot.books.find((b) => b.id === prior.bookId);
     if (existing) {
       results[index] = { clientRequestId: id, status: 'duplicate', book: existing };
-    } else if (input.isbn && knownIsbns.has(input.isbn)) {
+    } else if (input.isbn && knownIsbns.has(input.isbn) && !input.allowSameIsbn) {
       results[index] = {
         clientRequestId: id,
         status: 'rejected',

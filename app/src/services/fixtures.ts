@@ -24,6 +24,8 @@ export function makeBook(overrides: Partial<Book> = {}): Book {
     metaSource: 'Manual',
     coverFrontUrl: '',
     coverBackUrl: '',
+    inside1Url: '',
+    inside2Url: '',
     active: true,
     modifiedAt: '2026-11-01T10:00:00.000Z',
     ...overrides,
