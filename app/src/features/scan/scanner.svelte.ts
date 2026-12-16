@@ -1,4 +1,4 @@
-// The admin's "add a book" scanner: is it open, and what to do with a scanned ISBN.
+// The "add a book" scanner: is it open, and what to do with a scanned ISBN.
 import { navigate } from '../../app/router.svelte';
 
 export const scanner = $state({ open: false });

@@ -11,15 +11,18 @@
     open: boolean;
     matches: Book[];
     busy: boolean;
+    /** Librarians may only add copies; lowering the count is a correction (admin). */
+    canLower: boolean;
     onsame: (book: Book, delta: number) => void;
     ondifferent: () => void;
     onclose: () => void;
   }
-  let { open, matches, busy, onsame, ondifferent, onclose }: Props = $props();
+  let { open, matches, busy, canLower, onsame, ondifferent, onclose }: Props = $props();
 
   let chosenId = $state('');
   let counting = $state(false);
   let delta = $state(1);
+  const change = $derived(canLower ? ro.dup.change : ro.dup.add);
   const chosen = $derived(matches.find((b) => b.id === chosenId));
 
   $effect(() => {
@@ -41,7 +44,7 @@
           <span class="text">
             <strong>{book.title}</strong>
             {#if book.subtitle}<small>{book.subtitle}</small>{/if}
-            <small>{ro.dup.inStock(book.stock)}</small>
+            <small>{ro.dup.inStock(book.stock)}{book.addedBy ? ` · ${ro.dup.addedBy(book.addedBy)}` : ''}</small>
           </span>
         </button>
       </li>
@@ -53,8 +56,8 @@
     <Button full variant="secondary" onclick={ondifferent}>{ro.dup.different}</Button>
   {:else if chosen}
     <div class="row">
-      <span>{ro.dup.change}</span>
-      <QtyStepper bind:value={delta} min={-999} label={ro.dup.change} />
+      <span>{change}</span>
+      <QtyStepper bind:value={delta} min={canLower ? -999 : 1} label={change} />
     </div>
     <p class="hint">{ro.dup.result(chosen.stock, chosen.stock + delta)}</p>
     <Button full disabled={busy || delta === 0} onclick={() => onsame(chosen, delta)}>{ro.common.confirm}</Button>

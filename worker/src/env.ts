@@ -5,6 +5,8 @@ export interface Env {
   KV: KVNamespace;
   /** One login gate per email (codes, attempts, resend limits). */
   LOGIN_GATE: DurableObjectNamespace;
+  /** The single queue through which all changes pass (services/write-queue.ts). */
+  WRITE_QUEUE: DurableObjectNamespace;
   /** R2 bucket for covers; optional when IMAGE_STORE = "kv". */
   IMAGES?: R2Bucket;
   // Secrets (wrangler secret put)

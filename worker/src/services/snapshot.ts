@@ -53,3 +53,9 @@ export async function upsertBooks(kv: KVNamespace, snapshot: Snapshot, books: Bo
   await writeSnapshot(kv, next);
   return next;
 }
+
+/** Takes a deleted book out of the snapshot. */
+export async function removeBook(kv: KVNamespace, snapshot: Snapshot, id: string): Promise<void> {
+  const books = snapshot.books.filter((b) => b.id !== id);
+  await writeSnapshot(kv, { ...snapshot, version: newVersion(), books });
+}

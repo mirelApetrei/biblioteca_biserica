@@ -13,7 +13,7 @@
 </script>
 
 <div class="page">
-  {#if auth.isAdmin}
+  {#if auth.canAdd}
     <div class="add">
       <Button variant="secondary" onclick={() => (scanner.open = true)}>＋ {ro.catalog.scanNew}</Button>
       <Button variant="ghost" onclick={() => navigate('/add')}>{ro.form.noBarcode}</Button>

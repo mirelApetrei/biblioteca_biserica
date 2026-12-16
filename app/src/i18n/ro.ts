@@ -75,8 +75,40 @@ export const ro = {
     same: 'Da, e aceeași. Modific numărul',
     different: 'Nu, e altă carte sau alt tip',
     change: 'Adaugă (+) sau scade (−)',
+    add: 'Câte adaugi',
+    addedBy: (name: string) => `adăugată de ${name}`,
     result: (now: number, next: number) => `Acum: ${now} · după salvare: ${next}`,
     saved: (title: string, next: number) => `${title}: în stoc ${next}`,
+  },
+  conflict: {
+    title: 'Scanată de două ori?',
+    banner: (n: number) => (n === 1 ? '1 dublură de verificat' : `${n} dubluri de verificat`),
+    bookBy: (name: string, stock: number) =>
+      `${name ? `Adăugată deja de ${name}` : 'E deja în bibliotecă'} · în stoc: ${stock}`,
+    restockBy: (name: string, n: number, time: string) => `${name} a adăugat ${n} buc. la ${time}`,
+    mineBook: (title: string, n: number) => `Tu ai adăugat „${title}”, ${n} buc.`,
+    mineRestock: (n: number) => `Tu ai adăugat ${n} buc.`,
+    question: 'Păstrăm ce ai adăugat tu?',
+    overlap: 'Nu, e o suprapunere. Rămâne ce era',
+    merge: (n: number) => `Da, sunt alte exemplare. Adună +${n}`,
+    separate: 'Da, e altă carte sau alt tip',
+    done: {
+      overlap: 'Dublura a fost ignorată.',
+      merge: 'Exemplarele au fost adunate.',
+      separate: 'Cartea a fost păstrată separat.',
+    },
+  },
+  remove: {
+    button: 'Șterge cartea de tot',
+    title: 'Ștergi cartea de tot?',
+    stock: (n: number) =>
+      n === 1 ? 'Mai ai 1 exemplar în stoc.' : `Mai ai ${n} exemplare în stoc.`,
+    warning:
+      'Cartea și pozele ei dispar din aplicație și din Airtable. Nu se poate anula. Vânzările ei rămân în istoric.',
+    confirm: 'Da, șterge de tot',
+    keep: 'Nu, păstrează cartea',
+    done: (title: string) => `Am șters „${title}”.`,
+    pendingSales: 'Cartea are vânzări neconfirmate. Confirmă-le sau anulează-le întâi.',
   },
   sell: {
     titleSale: 'Vinde',

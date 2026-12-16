@@ -54,6 +54,7 @@ export const MOVEMENT = {
   staffName: 'StaffName',
   clientRequestId: 'ClientRequestId',
   note: 'Note',
+  deletedTitle: 'DeletedTitle',
 } as const;
 
 export const USER = { name: 'Name', email: 'Email', role: 'Role', active: 'Active' } as const;

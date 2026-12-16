@@ -29,7 +29,7 @@ export interface Notice {
 /** A total per currency. */
 export type Money = Partial<Record<Currency, number>>;
 
-/** admin = full access, staff = librarian (read + sell), viewer = read only. */
+/** admin = full access, staff = librarian (read, sell, add books), viewer = read only. */
 export const ROLES = ['admin', 'staff', 'viewer'] as const;
 export type Role = (typeof ROLES)[number];
 export type StockStatus = 'ok' | 'low' | 'out';
@@ -72,6 +72,8 @@ export interface Book extends BookFields {
   stock: number;
   active: boolean;
   modifiedAt: string;
+  /** Who added it (missing on books cached before this existed). */
+  addedBy?: string;
 }
 
 export interface Movement {
@@ -90,6 +92,8 @@ export interface Movement {
   status?: SaleStatus;
   /** Who sold it, for the "confirmed" message (pending sales only). */
   staffEmail?: string;
+  /** Title of a book that was deleted since. */
+  bookTitle?: string;
 }
 
 /** The cached catalog served by GET /catalog. */
@@ -118,6 +122,14 @@ export interface MovementResult {
   /** New stock after the movement, or null when rejected. */
   stock: number | null;
   reason?: string;
+  /** With reason 'recent_restock': the copies somebody else has just added. */
+  other?: RecentRestock;
+}
+
+export interface RecentRestock {
+  staffName: string;
+  quantity: number;
+  occurredAt: string;
 }
 
 export interface CatalogResponse {
@@ -147,6 +159,8 @@ export interface BookCreateResult {
   status: BookCreateStatus;
   book: Book | null;
   reason?: string;
+  /** With reason 'duplicate': the book that is already in the catalog. */
+  existing?: Book;
 }
 
 export interface ReportSoldLine {

@@ -55,3 +55,8 @@ export async function remapBookId(tempId: string, realId: string): Promise<void>
       if (payload.bookId === tempId) payload.bookId = realId;
     });
 }
+
+/** Parks an item until the person says whether it repeats somebody else's. */
+export async function markConflict(id: string, conflict: OutboxItem['conflict']): Promise<void> {
+  await db.outbox.update(id, { status: 'conflict', conflict });
+}

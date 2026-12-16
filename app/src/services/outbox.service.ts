@@ -1,17 +1,25 @@
 // Sends queued changes to the Worker: batches of 10, retry-safe thanks to idempotency keys.
-import type {
-  BookCreateResult,
-  CreateBookInput,
-  MovementInput,
-  MovementResult,
+import {
+  type BookCreateResult,
+  type CreateBookInput,
+  type MovementInput,
+  type MovementResult,
+  stockDelta,
 } from '@librarie/shared';
 import { createBooks } from '../api/books.api';
 import { ApiError, NetworkError } from '../api/http';
 import { postMovements } from '../api/movements.api';
-import { putBook } from '../db/books.repo';
+import { addStock, putBook } from '../db/books.repo';
 import { db, isTempId, type OutboxItem, TEMP_PREFIX } from '../db/db';
 import { setMeta } from '../db/meta.repo';
-import { bumpAttempts, dueItems, markFailed, remapBookId, removeItems } from '../db/outbox.repo';
+import {
+  bumpAttempts,
+  dueItems,
+  markConflict,
+  markFailed,
+  remapBookId,
+  removeItems,
+} from '../db/outbox.repo';
 import { chunks } from '../lib/chunk';
 
 export interface FlushDeps {
@@ -69,6 +77,12 @@ async function flushBooks(items: OutboxItem[], deps: FlushDeps, outcome: FlushOu
         await remapBookId(tempId, result.book.id);
         await removeItems([result.clientRequestId]);
         outcome.sent += 1;
+      } else if (result.existing) {
+        await putBook(result.existing);
+        await markConflict(result.clientRequestId, { existing: result.existing });
+      } else if (result.status === 'duplicate') {
+        // Saved earlier and deleted since by the admin: nothing left to send.
+        await removeItems([result.clientRequestId]);
       } else {
         await markFailed([result.clientRequestId], result.reason ?? 'rejected');
         outcome.failed += 1;
@@ -85,7 +99,12 @@ async function flushMovements(items: OutboxItem[], deps: FlushDeps, outcome: Flu
       deps.sendMovements(batch.map((i) => i.payload as MovementInput)),
     );
     for (const result of results ?? []) {
-      if (result.status === 'rejected') {
+      if (result.other) {
+        // Not counted until the person answers, so the shown stock stays true.
+        const sent = batch.find((i) => i.id === result.clientRequestId)?.payload as MovementInput;
+        await addStock(sent.bookId, -stockDelta(sent.type, sent.quantity));
+        await markConflict(result.clientRequestId, { other: result.other });
+      } else if (result.status === 'rejected') {
         await markFailed([result.clientRequestId], result.reason ?? 'rejected');
         outcome.failed += 1;
       } else {

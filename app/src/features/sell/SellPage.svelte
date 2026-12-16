@@ -124,7 +124,7 @@
       {/each}
     </ul>
   {/if}
-  {#if unknownIsbn && auth.isAdmin}
+  {#if unknownIsbn && auth.canAdd}
     <Button variant="secondary" full onclick={() => navigate(`/add?isbn=${unknownIsbn}`)}>{ro.sell.addUnknown}</Button>
   {/if}
 

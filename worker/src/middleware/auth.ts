@@ -1,5 +1,5 @@
 // Authentication guards: valid Bearer token required, then role checks for some routes.
-import { canManage, canSell } from '@librarie/shared';
+import { canAdd, canManage, canSell } from '@librarie/shared';
 import { createMiddleware } from 'hono/factory';
 import type { AppEnv } from '../env';
 import { AppError } from '../lib/errors';
@@ -26,5 +26,11 @@ export const requireAdmin = createMiddleware<AppEnv>(async (c, next) => {
 /** Requires a role that may record sales (use after requireAuth). */
 export const requireSeller = createMiddleware<AppEnv>(async (c, next) => {
   if (!canSell(c.get('user').role)) throw new AppError(403, 'read_only');
+  await next();
+});
+
+/** Requires a role that may add books and copies (use after requireAuth). */
+export const requireAdder = createMiddleware<AppEnv>(async (c, next) => {
+  if (!canAdd(c.get('user').role)) throw new AppError(403, 'read_only');
   await next();
 });

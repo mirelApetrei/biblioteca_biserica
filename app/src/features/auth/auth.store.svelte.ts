@@ -1,5 +1,5 @@
 // Who is logged in. The token lives in localStorage so people only log in once per device.
-import { canManage, canSell, type LoginResponse, type SessionUser } from '@librarie/shared';
+import { canAdd, canManage, canSell, type LoginResponse, type SessionUser } from '@librarie/shared';
 import { fetchMe, verifyCode } from '../../api/auth.api';
 
 const KEY = 'librarie.session';
@@ -10,6 +10,10 @@ class AuthStore {
 
   get isAdmin(): boolean {
     return this.user !== null && canManage(this.user.role);
+  }
+
+  get canAdd(): boolean {
+    return this.user !== null && canAdd(this.user.role);
   }
 
   get canSell(): boolean {

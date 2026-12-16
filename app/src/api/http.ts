@@ -29,7 +29,7 @@ export function configureHttp(next: Hooks): void {
 
 /** Sends a request and returns the parsed JSON body. */
 export async function request<T>(
-  method: 'GET' | 'POST' | 'PATCH',
+  method: 'GET' | 'POST' | 'PATCH' | 'DELETE',
   path: string,
   body?: unknown,
   init: { timeoutMs?: number; raw?: Blob } = {},

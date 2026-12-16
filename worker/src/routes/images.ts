@@ -4,7 +4,7 @@ import { Hono } from 'hono';
 import type { AppEnv } from '../env';
 import { AppError } from '../lib/errors';
 import { sha256Hex } from '../lib/hash';
-import { requireAdmin, requireAuth } from '../middleware/auth';
+import { requireAdder, requireAuth } from '../middleware/auth';
 import { imageLimit } from '../middleware/body-limit';
 import { createImageStore } from '../services/image-store';
 
@@ -12,7 +12,7 @@ const isJpeg = (b: Uint8Array) => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xf
 
 /** Upload: `?thumbOf=<hash>` stores the 320 px thumbnail next to the full image. */
 export const imageUploadRoutes = new Hono<AppEnv>()
-  .use(requireAuth, requireAdmin)
+  .use(requireAuth, requireAdder)
   .post('/', imageLimit, async (c) => {
     const bytes = await c.req.arrayBuffer();
     if (bytes.byteLength === 0 || !isJpeg(new Uint8Array(bytes))) {

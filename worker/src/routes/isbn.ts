@@ -8,11 +8,11 @@ import { fetchGoogleBooks } from '../isbn/google-books';
 import { mergeLookups } from '../isbn/merge';
 import { fetchOpenLibrary } from '../isbn/open-library';
 import { AppError } from '../lib/errors';
-import { requireAdmin, requireAuth } from '../middleware/auth';
+import { requireAdder, requireAuth } from '../middleware/auth';
 import { loadSnapshot } from '../services/snapshot';
 
 export const isbnRoutes = new Hono<AppEnv>()
-  .use(requireAuth, requireAdmin)
+  .use(requireAuth, requireAdder)
   .get('/:code', async (c) => {
     const isbn = toIsbn13(c.req.param('code'));
     if (!isbn) throw new AppError(400, 'invalid_isbn');

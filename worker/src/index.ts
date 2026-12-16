@@ -1,4 +1,4 @@
-// Worker entry point: builds the Hono app, mounts the routes and the daily cron.
+// Worker entry point: builds the Hono app, mounts the routes, the write queue and the cron jobs.
 import { Hono } from 'hono';
 import { createAirtable } from './airtable/client';
 import type { AppEnv, Env } from './env';
@@ -19,6 +19,7 @@ import { sendDueReport } from './services/report';
 import { sendSaleDigest } from './services/sale-digest';
 import { refreshSnapshot } from './services/snapshot';
 import { refreshUsers } from './services/users';
+import { makeWriteQueue, runJob, sendToQueue, skipsQueue } from './services/write-queue';
 
 export { LoginGate };
 
@@ -60,9 +61,19 @@ async function runMorning(env: Env): Promise<void> {
 
 export const DAILY_CRON = '0 3 * * *';
 
-export default {
+export const WriteQueue = makeWriteQueue({
   fetch: app.fetch,
+  jobs: { daily: runDaily, morning: runMorning },
+});
+
+export default {
+  fetch(request: Request, env: Env, ctx: ExecutionContext) {
+    if (skipsQueue(request)) return app.fetch(request, env, ctx);
+    const response = sendToQueue(env, request);
+    ctx.waitUntil(response.catch(() => {}));
+    return response;
+  },
   scheduled(event: ScheduledController, env: Env, ctx: ExecutionContext) {
-    ctx.waitUntil(event.cron === DAILY_CRON ? runDaily(env) : runMorning(env));
+    ctx.waitUntil(runJob(env, event.cron === DAILY_CRON ? 'daily' : 'morning'));
   },
 } satisfies ExportedHandler<Env>;

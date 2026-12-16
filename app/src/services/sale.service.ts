@@ -18,6 +18,8 @@ export interface MovementDraft {
   quantity: number;
   payment?: Payment;
   note?: string;
+  /** Restock: somebody else has just added copies too, and both must be kept. */
+  keepBoth?: boolean;
 }
 
 /**
@@ -36,6 +38,7 @@ export async function recordMovement(book: Book, draft: MovementDraft, now = Dat
     payment: draft.type === 'Sale' ? draft.payment : undefined,
     occurredAt: new Date(now).toISOString(),
     note: draft.note ?? '',
+    ...(draft.keepBoth ? { keepBoth: true } : {}),
   };
   const hold = draft.type === 'Sale' ? UNDO_WINDOW_MS : 0;
   await db.transaction('rw', db.books, db.outbox, async () => {

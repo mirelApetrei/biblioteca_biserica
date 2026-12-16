@@ -36,6 +36,13 @@ export function createFakeAirtable(seed: Record<string, AirtableRecord[]> = {}):
         return row;
       });
     },
+    async remove(table, ids) {
+      calls.push(`remove:${table}`);
+      tables.set(
+        table,
+        (tables.get(table) ?? []).filter((r) => !ids.includes(r.id)),
+      );
+    },
   };
 }
 

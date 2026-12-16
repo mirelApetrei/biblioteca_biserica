@@ -37,9 +37,11 @@ export async function buildReport(deps: Deps, from: number, to: number): Promise
     if (fields[MOVEMENT.type] !== 'Sale' || at < from || at >= to) continue;
     // A cancelled sale never happened; pending ones are real sales still to be checked.
     if (fields[MOVEMENT.status] === 'Cancelled') continue;
-    const bookId = (fields[MOVEMENT.book] as string[] | undefined)?.[0] ?? '';
+    const deletedTitle = fields[MOVEMENT.deletedTitle] as string | undefined;
+    const linked = (fields[MOVEMENT.book] as string[] | undefined)?.[0];
+    const bookId = linked ?? `deleted:${deletedTitle ?? ''}`;
     const quantity = Number(fields[MOVEMENT.quantity]) || 0;
-    const title = books.get(bookId)?.title ?? 'Carte ștearsă';
+    const title = books.get(bookId)?.title ?? (deletedTitle || 'Carte ștearsă');
     const line = sold.get(bookId) ?? { bookId, title, quantity: 0, revenue: {} };
     line.quantity += quantity;
     const amount = quantity * (Number(fields[MOVEMENT.unitPrice]) || 0);

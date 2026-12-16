@@ -28,9 +28,18 @@ id = "6c954ba85c6a4cadad78014f96b2d5c8"
 name = "LOGIN_GATE"
 class_name = "LoginGate"
 
+# One queue for all changes, so several people can work at the same time.
+[[durable_objects.bindings]]
+name = "WRITE_QUEUE"
+class_name = "WriteQueue"
+
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["LoginGate"]
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["WriteQueue"]
 
 [triggers]
 # Daily at 03:00 UTC: refresh from Airtable and, every two weeks, email the report.

@@ -1,5 +1,11 @@
 // The local IndexedDB (via Dexie): catalog copy, offline outbox and small key/value meta.
-import type { Book, Category, CreateBookInput, MovementInput } from '@librarie/shared';
+import type {
+  Book,
+  Category,
+  CreateBookInput,
+  MovementInput,
+  RecentRestock,
+} from '@librarie/shared';
 import Dexie, { type Table } from 'dexie';
 
 /** A change made on this phone that still has to reach the Worker. */
@@ -12,8 +18,10 @@ export interface OutboxItem {
   /** Not sent before this time (gives the undo window). */
   releaseAt: number;
   attempts: number;
-  status: 'pending' | 'failed';
+  /** conflict = somebody else added the same thing first; the person must choose. */
+  status: 'pending' | 'failed' | 'conflict';
   error?: string;
+  conflict?: { existing?: Book; other?: RecentRestock };
 }
 
 export interface MetaRow {

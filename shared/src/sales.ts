@@ -60,7 +60,7 @@ export function groupSales(
     group.lines.push({
       id: m.id,
       bookId: m.bookId,
-      title: titleOf(m.bookId),
+      title: m.bookTitle ?? titleOf(m.bookId),
       quantity: m.quantity,
       amount: m.quantity * m.unitPrice,
       currency: m.currency ?? 'RON',

@@ -15,8 +15,8 @@ export const movementRoutes = new Hono<AppEnv>()
   .post('/', requireSeller, jsonLimit, async (c) => {
     const body = parseOrThrow(MovementsBodySchema, await c.req.json().catch(() => null));
     const user = c.get('user');
-    // Librarians may only sell; restocks and corrections are for the admin.
-    if (!canManage(user.role) && body.movements.some((m) => m.type !== 'Sale')) {
+    // Librarians may sell and add copies; corrections are for the admin.
+    if (!canManage(user.role) && body.movements.some((m) => m.type === 'Adjustment')) {
       throw new AppError(403, 'admin_only');
     }
     const deps = { api: createAirtable(c.env), kv: c.env.KV };

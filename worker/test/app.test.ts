@@ -23,6 +23,7 @@ async function makeEnv(): Promise<Env> {
   const env: Env = {
     KV: createFakeKv(),
     LOGIN_GATE: createFakeLoginGate(),
+    WRITE_QUEUE: {} as DurableObjectNamespace,
     AIRTABLE_PAT: 'x',
     AIRTABLE_BASE_ID: 'appX',
     JWT_SECRET: 'test-secret-with-enough-length-1234567890',
@@ -171,7 +172,7 @@ describe('permissions', () => {
     expect((await call(env, 'POST', '/movements', movement('Sale'), token)).status).toBe(403);
   });
 
-  it('lets librarians sell, but not restock or correct', async () => {
+  it('lets librarians sell and add copies, but not correct', async () => {
     const env = await makeEnv();
     await env.KV.put(
       'snapshot:v1',
@@ -179,19 +180,17 @@ describe('permissions', () => {
     );
     const { token } = await login(env, STAFF);
     expect((await call(env, 'POST', '/movements', movement('Sale'), token)).status).toBe(200);
-    expect((await call(env, 'POST', '/movements', movement('Restock'), token)).status).toBe(403);
+    expect((await call(env, 'POST', '/movements', movement('Restock'), token)).status).toBe(200);
     expect((await call(env, 'POST', '/movements', movement('Adjustment'), token)).status).toBe(403);
   });
 
-  it('keeps books, photos, reports and refresh for the admin', async () => {
+  it('keeps editing, deleting, reports and refresh for the admin', async () => {
     const env = await makeEnv();
     for (const email of [STAFF, VIEWER]) {
       const { token } = await login(env, email);
       const routes: [string, string][] = [
-        ['POST', '/books'],
         ['PATCH', '/books/recAAAAAAAAAAAAAA'],
-        ['POST', '/images'],
-        ['GET', '/isbn/9780306406157'],
+        ['DELETE', '/books/recAAAAAAAAAAAAAA'],
         ['GET', '/usage'],
         ['POST', '/admin/refresh'],
         ['GET', '/admin/report?period=current'],
@@ -204,6 +203,22 @@ describe('permissions', () => {
     }
     const { token } = await login(env, ADMIN);
     expect((await call(env, 'GET', '/usage', undefined, token)).status).toBe(200);
+  });
+
+  it('lets librarians add books and photos, but not the viewer', async () => {
+    const env = await makeEnv();
+    const routes: [string, string][] = [
+      ['POST', '/books'],
+      ['POST', '/images'],
+      ['GET', '/isbn/not-a-code'],
+    ];
+    const viewer = await login(env, VIEWER);
+    const staff = await login(env, STAFF);
+    for (const [method, path] of routes) {
+      const body = method === 'GET' ? undefined : {};
+      expect((await call(env, method, path, body, viewer.token)).status, path).toBe(403);
+      expect([400, 415]).toContain((await call(env, method, path, body, staff.token)).status);
+    }
   });
 
   it('lets only the admin confirm sales, and each librarian see only their own', async () => {

@@ -55,7 +55,7 @@ export const CreateBookSchema = v.object({
   currency: v.optional(v.picklist(CURRENCIES), 'RON'),
   inside1Url: v.optional(text(300), ''),
   inside2Url: v.optional(text(300), ''),
-  /** The admin confirmed it is a different book that shares the ISBN (e.g. another Bible cover). */
+  /** The person confirmed it is a different book with the same ISBN or title (e.g. another cover). */
   allowSameIsbn: v.optional(v.boolean()),
   stock: int(0, 9999),
   clientRequestId: v.pipe(v.string(), v.uuid()),
@@ -85,6 +85,8 @@ export const MovementInputSchema = v.pipe(
     payment: v.optional(v.picklist(PAYMENTS)),
     occurredAt: v.pipe(v.string(), v.isoTimestamp()),
     note: v.optional(text(500), ''),
+    /** Restock: keep it even if somebody else has just added copies of this book. */
+    keepBoth: v.optional(v.boolean()),
   }),
   v.check((m) => m.type === 'Adjustment' || m.quantity > 0, 'Quantity must be positive'),
 );

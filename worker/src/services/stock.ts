@@ -13,8 +13,11 @@ import { movementToAirtable, recordToBook } from '../airtable/mappers';
 import { BOOK, TABLES } from '../airtable/tables';
 import { getApplied, markApplied } from './idempotency';
 import { addPendingSales } from './pending-sales';
-import { addRecentMovements } from './recent-movements';
+import { addRecentMovements, listRecentMovements } from './recent-movements';
 import { type Deps, loadSnapshot, upsertBooks } from './snapshot';
+
+/** Two people adding copies of one book this close together may be counting the same pile. */
+export const OVERLAP_MS = 30 * 60 * 1000;
 
 /** Applies movements idempotently. Results are aligned with `inputs`.
  * A librarian's sale changes the stock at once but waits for the admin's confirmation. */
@@ -34,10 +37,24 @@ export async function applyMovements(
   const results: MovementResult[] = [];
   const todo: { index: number; input: MovementInput }[] = [];
   const seen = new Set<string>();
+  const history = inputs.some((m) => m.type === 'Restock')
+    ? await listRecentMovements(deps.kv)
+    : [];
+  const overlap = (m: MovementInput) =>
+    m.type === 'Restock' && !m.keepBoth
+      ? history.find(
+          (h) =>
+            h.type === 'Restock' &&
+            h.bookId === m.bookId &&
+            h.staffName !== staffName &&
+            Math.abs(Date.parse(h.occurredAt) - Date.parse(m.occurredAt)) < OVERLAP_MS,
+        )
+      : undefined;
 
   for (const [index, input] of inputs.entries()) {
     const id = input.clientRequestId;
     const prior = await getApplied<MovementResult>(deps.kv, id);
+    const other = overlap(input);
     if (prior || seen.has(id)) {
       results[index] = {
         clientRequestId: id,
@@ -50,6 +67,15 @@ export async function applyMovements(
         status: 'rejected',
         stock: null,
         reason: 'unknown_book',
+      };
+    } else if (other) {
+      const { staffName: who, quantity, occurredAt } = other;
+      results[index] = {
+        clientRequestId: id,
+        status: 'rejected',
+        stock: stock.get(input.bookId) ?? null,
+        reason: 'recent_restock',
+        other: { staffName: who, quantity, occurredAt },
       };
     } else {
       todo.push({ index, input });

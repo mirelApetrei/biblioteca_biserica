@@ -1,38 +1,46 @@
 // Creating and editing books. Creation is idempotent and batched (10 per Airtable call).
-import type { Book, BookCreateResult, CreateBookInput, UpdateBookInput } from '@librarie/shared';
+import {
+  type Book,
+  type BookCreateResult,
+  type CreateBookInput,
+  findDuplicates,
+  type UpdateBookInput,
+} from '@librarie/shared';
 import { bookFieldsToAirtable, recordToBook } from '../airtable/mappers';
 import { BOOK, TABLES } from '../airtable/tables';
 import { AppError } from '../lib/errors';
 import { getApplied, markApplied } from './idempotency';
 import { type Deps, loadSnapshot, upsertBooks } from './snapshot';
 
-/** Creates books; skips repeats (same request id) and ISBNs already in the catalog,
- * unless the admin confirmed it is a different book with the same ISBN. */
+/** Creates books; skips repeats (same request id). A book whose ISBN or title is already in the
+ * catalog is refused, with the existing one, so the app can ask what to do; unless the person
+ * already said it is a different book. */
 export async function createBooks(
   deps: Deps,
   inputs: CreateBookInput[],
   staffName: string,
 ): Promise<BookCreateResult[]> {
   const snapshot = await loadSnapshot(deps);
-  const knownIsbns = new Set(snapshot.books.filter((b) => b.isbn).map((b) => b.isbn));
   const results: BookCreateResult[] = [];
   const todo: { index: number; input: CreateBookInput }[] = [];
+  /** Repeats inside this request: [index, the earlier input they repeat]. */
+  const repeats: [number, CreateBookInput][] = [];
 
   for (const [index, input] of inputs.entries()) {
     const id = input.clientRequestId;
     const prior = await getApplied<{ bookId: string }>(deps.kv, id);
-    const existing = prior && snapshot.books.find((b) => b.id === prior.bookId);
-    if (existing) {
-      results[index] = { clientRequestId: id, status: 'duplicate', book: existing };
-    } else if (input.isbn && knownIsbns.has(input.isbn) && !input.allowSameIsbn) {
-      results[index] = {
-        clientRequestId: id,
-        status: 'rejected',
-        book: null,
-        reason: 'duplicate_isbn',
-      };
+    const same = input.allowSameIsbn ? undefined : findDuplicates(snapshot.books, input)[0];
+    const earlier = todo.map((t) => t.input);
+    const repeat = input.allowSameIsbn ? undefined : findDuplicates(earlier, input)[0];
+    if (prior) {
+      // No book: it was created and deleted since. It must not come back.
+      const book = snapshot.books.find((b) => b.id === prior.bookId) ?? null;
+      results[index] = { clientRequestId: id, status: 'duplicate', book };
+    } else if (same) {
+      results[index] = refusal(id, same);
+    } else if (repeat) {
+      repeats.push([index, repeat]);
     } else {
-      if (input.isbn) knownIsbns.add(input.isbn);
       todo.push({ index, input });
     }
   }
@@ -49,14 +57,26 @@ export async function createBooks(
     })),
   );
   const books = created.map(recordToBook);
-  await upsertBooks(deps.kv, snapshot, books);
   for (const [i, { index, input }] of todo.entries()) {
     const book = books[i] ?? null;
     results[index] = { clientRequestId: input.clientRequestId, status: 'created', book };
     if (book) await markApplied(deps.kv, input.clientRequestId, { bookId: book.id });
   }
+  await upsertBooks(deps.kv, snapshot, books);
+  for (const [index, earlier] of repeats) {
+    const existing = books[todo.findIndex((t) => t.input === earlier)];
+    results[index] = refusal(inputs[index]?.clientRequestId ?? '', existing);
+  }
   return results;
 }
+
+const refusal = (clientRequestId: string, existing: Book | undefined): BookCreateResult => ({
+  clientRequestId,
+  status: 'rejected',
+  book: null,
+  reason: 'duplicate',
+  existing,
+});
 
 /** Edits a book. Returns 409 with the current version if Airtable is newer than the client's copy. */
 export async function updateBook(deps: Deps, id: string, input: UpdateBookInput): Promise<Book> {

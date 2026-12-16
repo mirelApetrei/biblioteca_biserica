@@ -9,6 +9,7 @@ export interface StoredImage {
 export interface ImageStore {
   put(key: string, bytes: ArrayBuffer): Promise<void>;
   get(key: string): Promise<StoredImage | null>;
+  remove(key: string): Promise<void>;
 }
 
 const JPEG = 'image/jpeg';
@@ -22,6 +23,9 @@ function r2Store(bucket: R2Bucket): ImageStore {
       const object = await bucket.get(`covers/${key}`);
       return object ? { body: object.body, contentType: JPEG } : null;
     },
+    async remove(key) {
+      await bucket.delete(`covers/${key}`);
+    },
   };
 }
 
@@ -33,6 +37,9 @@ function kvStore(kv: KVNamespace): ImageStore {
     async get(key) {
       const body = await kv.get(`img:${key}`, 'arrayBuffer');
       return body ? { body, contentType: JPEG } : null;
+    },
+    async remove(key) {
+      await kv.delete(`img:${key}`);
     },
   };
 }

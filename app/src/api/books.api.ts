@@ -11,3 +11,8 @@ export async function createBooks(books: CreateBookInput[]): Promise<BookCreateR
 export async function updateBook(id: string, patch: UpdateBookInput): Promise<Book> {
   return (await request<{ book: Book }>('PATCH', `/books/${id}`, patch)).book;
 }
+
+/** Deletes one book for good (admin only). */
+export async function deleteBook(id: string): Promise<void> {
+  await request<{ ok: true }>('DELETE', `/books/${id}`);
+}

@@ -9,6 +9,7 @@
   import { auth } from './features/auth/auth.store.svelte';
   import LoginPage from './features/auth/LoginPage.svelte';
   import InventoryPage from './features/inventory/InventoryPage.svelte';
+  import ConflictCenter from './features/conflict/ConflictCenter.svelte';
   import { handleIsbn, scanner } from './features/scan/scanner.svelte';
   import ScannerOverlay from './features/scan/ScannerOverlay.svelte';
   import ReportPage from './features/report/ReportPage.svelte';
@@ -59,13 +60,14 @@
     </div>
   </header>
   <PendingBanner />
+  {#if auth.canAdd}<ConflictCenter />{/if}
   <main>
     {#if route.name === 'book'}<BookDetailPage />
     {:else if auth.canSell && route.name === 'sell'}<SellPage />
     {:else if auth.isAdmin && route.name === 'report'}<ReportPage />
     {:else if auth.canSell && route.name === 'confirm'}<ConfirmPage />
     {:else if auth.isAdmin && route.name === 'history'}<HistoryPage />
-    {:else if auth.isAdmin && (route.name === 'bookNew' || route.name === 'bookEdit')}<BookFormPage />
+    {:else if (route.name === 'bookNew' && auth.canAdd) || (route.name === 'bookEdit' && auth.isAdmin)}<BookFormPage />
     {:else if route.name === 'inventory'}<InventoryPage />
     {:else if route.name === 'settings'}<SettingsPage />
     {:else}<CatalogPage />{/if}

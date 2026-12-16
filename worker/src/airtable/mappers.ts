@@ -52,6 +52,7 @@ export function recordToBook(r: AirtableRecord): Book {
     inside2Url: str(f[BOOK.inside2Url]),
     active: f[BOOK.active] === true,
     modifiedAt: str(f[BOOK.modifiedAt]) || r.createdTime,
+    addedBy: str(f[BOOK.addedBy]),
   };
 }
 

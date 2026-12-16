@@ -29,3 +29,15 @@ export async function setRecentStatus(
   const next = current.map((m) => (wanted.has(m.id) ? { ...m, status } : m));
   await putWithRetry(kv, KEY, JSON.stringify(next));
 }
+
+/** The book is gone: its recent movements remember the title. */
+export async function keepDeletedTitle(
+  kv: KVNamespace,
+  bookId: string,
+  bookTitle: string,
+): Promise<void> {
+  const current = await listRecentMovements(kv);
+  if (!current.some((m) => m.bookId === bookId)) return;
+  const next = current.map((m) => (m.bookId === bookId ? { ...m, bookTitle } : m));
+  await putWithRetry(kv, KEY, JSON.stringify(next));
+}

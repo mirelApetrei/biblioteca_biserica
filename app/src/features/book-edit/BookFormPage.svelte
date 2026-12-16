@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { Book } from '@librarie/shared';
+  import { type Book, findDuplicates } from '@librarie/shared';
   import { ApiError } from '../../api/http';
   import { navigate, route } from '../../app/router.svelte';
   import { findAllByIsbn } from '../../db/books.repo';
@@ -12,6 +12,7 @@
   import Button from '../../ui/Button.svelte';
   import Spinner from '../../ui/Spinner.svelte';
   import { showToast } from '../../ui/toast.store.svelte';
+  import { auth } from '../auth/auth.store.svelte';
   import { catalog } from '../catalog/catalog.store.svelte';
   import { sync } from '../sync/sync.store.svelte';
   import { applyLookup, emptyForm, type FormErrors, formFromBook, formLikeBook } from './book-form';
@@ -19,7 +20,7 @@
   import { lastCurrency, rememberCurrency } from './currency-preference';
   import BookForm from './BookForm.svelte';
   import DuplicateSheet from './DuplicateSheet.svelte';
-  import { findDuplicates, stockChange } from './duplicates';
+  import { stockChange } from './duplicates';
 
   const editing = $derived(route.name === 'bookEdit');
   const source = $derived(editing ? catalog.byId(route.params.id ?? '') : undefined);
@@ -37,7 +38,7 @@
   let matches = $state<Book[]>([]);
   let askOpen = $state(false);
   let askedOnSave = false;
-  /** The admin said it is a different book: do not ask again for this form. */
+  /** The person said it is a different book: do not ask again for this form. */
   let confirmedDifferent = false;
 
   $effect(() => {
@@ -130,10 +131,9 @@
         return;
       }
     }
-    const allowSameIsbn = body.isbn !== '' && catalog.books.some((b) => b.isbn === body.isbn);
     await guarded(async () => {
       const { coverFrontUrl, coverBackUrl, inside1Url, inside2Url } = form;
-      await queueNewBook({ ...body, coverFrontUrl, coverBackUrl, inside1Url, inside2Url, allowSameIsbn });
+      await queueNewBook({ ...body, coverFrontUrl, coverBackUrl, inside1Url, inside2Url, allowSameIsbn: confirmedDifferent });
       rememberCurrency(body.currency);
       showToast(sync.online ? ro.form.saved : ro.form.savedQueued);
       void sync.syncNow();
@@ -165,7 +165,7 @@
     <Button variant="danger" onclick={() => saveEdit(true)}>{ro.form.overwrite}</Button>
   {/if}
   <BookForm bind:form bind:photos {errors} categories={catalog.categories} showStock={!editing} {busy} onsubmit={save} />
-  <DuplicateSheet open={askOpen} {matches} {busy} onsame={changeCount} ondifferent={different} onclose={() => (askOpen = false)} />
+  <DuplicateSheet open={askOpen} {matches} {busy} canLower={auth.isAdmin} onsame={changeCount} ondifferent={different} onclose={() => (askOpen = false)} />
 </div>
 
 <style>

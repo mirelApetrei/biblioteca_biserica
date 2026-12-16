@@ -21,6 +21,7 @@ export interface AirtableApi {
     table: string,
     records: { id: string; fields: Record<string, unknown> }[],
   ): Promise<AirtableRecord[]>;
+  remove(table: string, ids: string[]): Promise<void>;
 }
 
 type Sleep = (ms: number) => Promise<void>;
@@ -99,6 +100,12 @@ export function createAirtable(
         out.push(...res.records);
       }
       return out;
+    },
+    async remove(table, ids) {
+      for (const part of chunk(ids, 10)) {
+        const query = new URLSearchParams(part.map((id) => ['records[]', id]));
+        await call('DELETE', `${encodeURIComponent(table)}?${query}`);
+      }
     },
   };
 }

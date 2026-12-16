@@ -14,6 +14,7 @@
   import { catalog } from '../catalog/catalog.store.svelte';
   import SellSheet from '../sell/SellSheet.svelte';
   import CoverGallery from './CoverGallery.svelte';
+  import DeleteBook from './DeleteBook.svelte';
   import MovementList from './MovementList.svelte';
 
   const id = $derived(route.params.id ?? '');
@@ -70,6 +71,7 @@
     {/if}
     <h2>{ro.book.history}</h2>
     <MovementList {movements} />
+    {#if auth.isAdmin}<DeleteBook {book} />{/if}
     <SellSheet {book} {mode} onclose={() => (mode = null)} />
   </div>
 {/if}
