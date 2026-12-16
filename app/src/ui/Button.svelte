@@ -24,16 +24,13 @@
     border: 2px solid transparent;
     border-radius: var(--radius-md);
     font-weight: 600;
-    transition: transform 0.08s;
-  }
-  .btn:active:not(:disabled) {
-    transform: scale(0.97);
   }
   .btn:disabled {
     opacity: 0.5;
     cursor: not-allowed;
   }
   .full {
+    --press: 0.97;
     width: 100%;
   }
   .primary {

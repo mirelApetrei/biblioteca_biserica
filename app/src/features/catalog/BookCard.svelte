@@ -17,6 +17,7 @@
 
 <style>
   .card {
+    --press: 0.97;
     display: grid;
     gap: var(--space-1);
     align-content: start;

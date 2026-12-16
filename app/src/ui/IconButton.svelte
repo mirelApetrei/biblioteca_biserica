@@ -16,6 +16,7 @@
 
 <style>
   .icon {
+    --press: 0.88;
     width: var(--tap);
     height: var(--tap);
     display: grid;

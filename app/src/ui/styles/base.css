@@ -53,6 +53,26 @@ a {
   color: var(--color-primary);
 }
 
+/* Everything that can be tapped sinks in while held. The spring back on release is in tap-feedback.ts. */
+@media (prefers-reduced-motion: no-preference) {
+  button,
+  nav a,
+  label:has(input[type="file"]) {
+    touch-action: manipulation;
+    transition:
+      scale 0.2s ease-out,
+      filter 0.2s ease-out;
+  }
+
+  button:active:not(:disabled),
+  nav a:active,
+  label:has(input[type="file"]):active {
+    scale: var(--press, 0.95);
+    filter: brightness(0.9);
+    transition-duration: 0.04s;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     /* biome-ignore lint/complexity/noImportantStyles: the reduced-motion setting must always win */

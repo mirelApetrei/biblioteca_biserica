@@ -22,6 +22,7 @@
     gap: var(--space-3);
   }
   button {
+    --press: 0.88;
     width: var(--tap);
     height: var(--tap);
     border-radius: 50%;
