@@ -3,10 +3,10 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import sharp from 'sharp';
 
-const BG = '#4338ca';
+const BG = '#7f2a3c';
 const book = `
-  <path d="M256 168c-34-22-82-30-130-26v214c48-4 96 4 130 26z" fill="#ffffff"/>
-  <path d="M256 168c34-22 82-30 130-26v214c-48-4-96 4-130 26z" fill="#c7d2fe"/>`;
+  <path d="M256 168c-34-22-82-30-130-26v214c48-4 96 4 130 26z" fill="#fff8f0"/>
+  <path d="M256 168c34-22 82-30 130-26v214c-48-4-96 4-130 26z" fill="#efcfc0"/>`;
 
 /** `radius` rounds the corners; `scale` shrinks the book (maskable icons need a safe margin). */
 const svg = (radius, scale = 1) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">

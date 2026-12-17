@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <title>PhilaBooks</title>
-  <rect width="512" height="512" rx="112" fill="#4338ca"/>
+  <rect width="512" height="512" rx="112" fill="#7f2a3c"/>
   <g transform="translate(256 262) scale(1) translate(-256 -262)">
-  <path d="M256 168c-34-22-82-30-130-26v214c48-4 96 4 130 26z" fill="#ffffff"/>
-  <path d="M256 168c34-22 82-30 130-26v214c-48-4-96 4-130 26z" fill="#c7d2fe"/></g>
+  <path d="M256 168c-34-22-82-30-130-26v214c48-4 96 4 130 26z" fill="#fff8f0"/>
+  <path d="M256 168c34-22 82-30 130-26v214c-48-4-96 4-130 26z" fill="#efcfc0"/></g>
 </svg>
