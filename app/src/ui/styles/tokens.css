@@ -1,19 +1,21 @@
-/* Design tokens: change colours, spacing and type here and the whole app follows. */
+/* Warm palettes: paper and burgundy by day, a walnut library with leather bindings by night.
+ * Design tokens: change colours, spacing and type here and the whole app follows. */
 :root {
-  --color-bg: #f7f7fb;
-  --color-surface: #ffffff;
-  --color-surface-2: #eef0f7;
-  --color-text: #1b1d2a;
-  --color-muted: #5f6478;
-  --color-border: #dcdfeb;
-  --color-primary: #4f46e5;
-  --color-primary-contrast: #ffffff;
-  --color-success: #15803d;
-  --color-warning: #b45309;
-  --color-danger: #b91c1c;
-  --color-success-bg: #dcfce7;
-  --color-warning-bg: #fef3c7;
-  --color-danger-bg: #fee2e2;
+  --color-bg: #faf3ec;
+  --color-surface: #fffcf8;
+  --color-surface-2: #f3e6d9;
+  --color-text: #2d1f1a;
+  --color-muted: #735d51;
+  --color-border: #e6d5c5;
+  --color-primary: #7f2a3c;
+  --color-primary-text: #7f2a3c; /* the same accent, used for words and lines */
+  --color-primary-contrast: #fff8f0;
+  --color-success: #3d6620;
+  --color-warning: #8a5200;
+  --color-danger: #b3241a;
+  --color-success-bg: #e5eed2;
+  --color-warning-bg: #fde8bd;
+  --color-danger-bg: #fbdfd8;
 
   --space-1: 4px;
   --space-2: 8px;
@@ -27,6 +29,8 @@
   --radius-lg: 22px;
 
   --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* Not "New York" (ui-serif): it draws ș and ț with a cedilla. */
+  --font-title: Charter, Georgia, "Noto Serif", serif;
   --text-sm: 0.875rem;
   --text-md: 1rem;
   --text-lg: 1.25rem;
@@ -34,7 +38,15 @@
 
   --tap: 48px; /* minimum touch target */
   --nav-height: 64px;
-  --shadow: 0 2px 10px rgb(20 20 50 / 10%);
+  --shadow: 0 2px 10px rgb(80 45 25 / 12%);
+  /* Cards: a thin light edge on top, then a near and a far shadow. */
+  --shadow-card:
+    inset 0 1px 0 rgb(255 255 255 / 90%), 0 1px 2px rgb(80 45 25 / 10%),
+    0 10px 22px -8px rgb(80 45 25 / 24%);
+  --color-page: #f1e4cd; /* edge of the pages of a book */
+  --color-page-line: #cdb795;
+  --shelf: linear-gradient(#d9b48c, #c0926a 60%, #a67a55);
+  --shade-book: rgb(60 30 15 / 45%);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-top: env(safe-area-inset-top, 0px);
   color-scheme: light;
@@ -43,19 +55,27 @@
 /* Dark look: set by the header button, or by the phone's setting until the user chooses (ui/theme.svelte.ts). */
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --color-bg: #11121a;
-  --color-surface: #1b1d2a;
-  --color-surface-2: #262938;
-  --color-text: #eceefa;
-  --color-muted: #a0a5bd;
-  --color-border: #33364a;
-  --color-primary: #8b85ff;
-  --color-primary-contrast: #11121a;
-  --color-success: #4ade80;
-  --color-warning: #fbbf24;
-  --color-danger: #f87171;
-  --color-success-bg: #12301c;
-  --color-warning-bg: #3a2a0c;
-  --color-danger-bg: #3d1717;
-  --shadow: 0 2px 10px rgb(0 0 0 / 40%);
+  --color-bg: #2b211d;
+  --color-surface: #382c26;
+  --color-surface-2: #473931;
+  --color-text: #f5eadc;
+  --color-muted: #cdb8a6;
+  --color-border: #5c4a3f;
+  --color-primary: #a3455a;
+  --color-primary-text: #f2b5a7;
+  --color-primary-contrast: #fff6ec;
+  --color-success: #b5d694;
+  --color-warning: #ffb98a;
+  --color-danger: #ffa396;
+  --color-success-bg: #36452a;
+  --color-warning-bg: #5a3720;
+  --color-danger-bg: #5e2b26;
+  --shadow: 0 2px 10px rgb(0 0 0 / 45%);
+  --shadow-card:
+    inset 0 1px 0 rgb(255 225 190 / 10%), 0 1px 2px rgb(0 0 0 / 40%),
+    0 12px 24px -8px rgb(0 0 0 / 50%);
+  --color-page: #d9c8ab;
+  --color-page-line: #9c8767;
+  --shelf: linear-gradient(#8a6248, #6d4a35 60%, #543727);
+  --shade-book: rgb(15 6 2 / 60%);
 }

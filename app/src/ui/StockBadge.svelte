@@ -17,6 +17,7 @@
 <style>
   .badge {
     display: inline-block;
+    white-space: nowrap;
     padding: 2px 10px;
     border-radius: 999px;
     font-size: var(--text-sm);

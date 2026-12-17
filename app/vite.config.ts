@@ -20,8 +20,8 @@ export default defineConfig({
         start_url: base,
         scope: base,
         display: 'standalone',
-        background_color: '#f7f7fb',
-        theme_color: '#4338ca',
+        background_color: '#faf3ec',
+        theme_color: '#7f2a3c',
         // Drawn by app/scripts/make-icons.mjs.
         icons: [
           { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },

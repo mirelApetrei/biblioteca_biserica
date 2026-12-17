@@ -246,7 +246,7 @@
     min-height: var(--tap);
   }
   .plus {
-    color: var(--color-primary);
+    color: var(--color-primary-text);
     font-size: 1.5rem;
   }
   /* Always visible above the tab bar, however long the basket is. */

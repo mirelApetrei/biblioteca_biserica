@@ -43,7 +43,7 @@
   }
   .ghost {
     background: transparent;
-    color: var(--color-primary);
+    color: var(--color-primary-text);
   }
   .danger {
     background: var(--color-danger-bg);

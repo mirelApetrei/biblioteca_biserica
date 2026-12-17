@@ -141,7 +141,7 @@
     font-size: 1.4rem;
   }
   .tabs .on {
-    color: var(--color-primary);
+    color: var(--color-primary-text);
     font-weight: 700;
   }
   .tabs .main {

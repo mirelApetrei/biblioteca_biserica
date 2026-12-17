@@ -8,6 +8,7 @@
 html,
 body {
   margin: 0;
+  accent-color: var(--color-primary);
   background: var(--color-bg);
   color: var(--color-text);
   font-family: var(--font);
@@ -21,6 +22,7 @@ h1,
 h2,
 h3 {
   margin: 0;
+  font-family: var(--font-title);
   line-height: 1.2;
 }
 
@@ -53,12 +55,12 @@ button {
 }
 
 :focus-visible {
-  outline: 3px solid var(--color-primary);
+  outline: 3px solid var(--color-primary-text);
   outline-offset: 2px;
 }
 
 a {
-  color: var(--color-primary);
+  color: var(--color-primary-text);
 }
 
 /* Everything that can be tapped sinks in while held. The spring back on release is in tap-feedback.ts. */

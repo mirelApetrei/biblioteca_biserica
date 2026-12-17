@@ -86,7 +86,7 @@
     min-height: var(--tap);
     border: none;
     background: transparent;
-    color: var(--color-primary);
+    color: var(--color-primary-text);
     font-weight: 600;
   }
   .muted {

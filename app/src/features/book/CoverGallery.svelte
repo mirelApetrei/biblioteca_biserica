@@ -8,8 +8,8 @@
 </script>
 
 <div class="gallery">
-  <figure>
-    <BookCover url={book.coverFrontUrl} title={book.title} />
+  <figure class="front">
+    <BookCover url={book.coverFrontUrl} title={book.title} book />
     <figcaption>{ro.book.front}</figcaption>
   </figure>
   {#if book.coverBackUrl}
@@ -35,6 +35,12 @@
   figure {
     margin: 0;
     max-width: 220px;
+  }
+  .front {
+    padding: 0 var(--space-4) 0 var(--space-1);
+  }
+  .front figcaption {
+    margin-top: var(--space-3);
   }
   figcaption {
     text-align: center;
