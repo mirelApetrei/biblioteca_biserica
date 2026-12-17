@@ -78,6 +78,7 @@ describe('write queue', () => {
   it('only lets logins and photos around the queue', () => {
     const to = (path: string, method = 'GET') => new Request(`https://x${path}`, { method });
     expect(skipsQueue(to('/auth/verify-code', 'POST'))).toBe(true);
+    expect(skipsQueue(to('/auth/me'))).toBe(false);
     expect(skipsQueue(to('/img/a.jpg'))).toBe(true);
     expect(skipsQueue(to('/books', 'POST'))).toBe(false);
     expect(skipsQueue(to('/imgs'))).toBe(false);

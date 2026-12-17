@@ -19,6 +19,7 @@ import {
   markFailed,
   remapBookId,
   removeItems,
+  setStatus,
 } from '../db/outbox.repo';
 import { chunks } from '../lib/chunk';
 
@@ -45,6 +46,8 @@ async function attempt<T>(items: OutboxItem[], outcome: FlushOutcome, send: () =
   } catch (error) {
     if (error instanceof NetworkError) {
       outcome.stopped = true;
+    } else if (error instanceof ApiError && error.code === 'add_closed') {
+      await setStatus(ids, 'closed'); // nothing is lost: sent when adding is allowed again
     } else if (
       error instanceof ApiError &&
       error.status >= 400 &&
@@ -99,11 +102,13 @@ async function flushMovements(items: OutboxItem[], deps: FlushDeps, outcome: Flu
       deps.sendMovements(batch.map((i) => i.payload as MovementInput)),
     );
     for (const result of results ?? []) {
-      if (result.other) {
-        // Not counted until the person answers, so the shown stock stays true.
+      const isClosed = result.reason === 'add_closed';
+      if (result.other || isClosed) {
+        // Not counted until the person answers (or may add again), so the shown stock stays true.
         const sent = batch.find((i) => i.id === result.clientRequestId)?.payload as MovementInput;
         await addStock(sent.bookId, -stockDelta(sent.type, sent.quantity));
-        await markConflict(result.clientRequestId, { other: result.other });
+        if (isClosed) await setStatus([result.clientRequestId], 'closed');
+        else await markConflict(result.clientRequestId, { other: result.other });
       } else if (result.status === 'rejected') {
         await markFailed([result.clientRequestId], result.reason ?? 'rejected');
         outcome.failed += 1;
@@ -126,6 +131,31 @@ export async function flushOutbox(deps: FlushDeps = defaults): Promise<FlushOutc
   const movements = (await dueItems(deps.now())).filter((i) => i.kind === 'movement');
   await flushMovements(movements, deps, outcome);
   return outcome;
+}
+
+/** Adding is allowed again: queue what was kept back. */
+export async function reopenClosed(): Promise<void> {
+  const items = await db.outbox.where('status').equals('closed').toArray();
+  for (const { kind, payload } of items) {
+    if (kind !== 'movement') continue;
+    const m = payload as MovementInput;
+    await addStock(m.bookId, stockDelta(m.type, m.quantity));
+  }
+  await setStatus(
+    items.map((i) => i.id),
+    'pending',
+  );
+}
+
+/** Gives up on what was kept back, together with anything recorded on those books. */
+export async function discardClosed(): Promise<void> {
+  const items = await db.outbox.where('status').equals('closed').toArray();
+  const tempIds = new Set(items.map((i) => `${TEMP_PREFIX}${i.id}`));
+  const onThem = await db.outbox
+    .filter((i) => i.kind === 'movement' && tempIds.has((i.payload as MovementInput).bookId))
+    .toArray();
+  await db.books.bulkDelete([...tempIds]);
+  await removeItems([...items, ...onThem].map((i) => i.id));
 }
 
 /** Deletes items the server refused and forces a full catalog reload to undo their local effect. */

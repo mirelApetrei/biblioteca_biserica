@@ -54,10 +54,11 @@ export function makeWriteQueue(handlers: Handlers) {
 
 const stub = (env: Env) => env.WRITE_QUEUE.get(env.WRITE_QUEUE.idFromName('shop'));
 
-/** Logins and photos touch no shared data; everything else goes through the queue object. */
+/** Logins and photos touch no shared data; everything else goes through the queue object.
+ * That includes /auth/me, which reads the permission to add books. */
 export const skipsQueue = (request: Request) =>
   request.method === 'OPTIONS' ||
-  /^\/(health|auth|images|img)(\/|$)/.test(new URL(request.url).pathname);
+  /^\/(health|auth(?!\/me$)|images|img)(\/|$)/.test(new URL(request.url).pathname);
 
 export const sendToQueue = (env: Env, request: Request) => stub(env).fetch(request);
 export const runJob = (env: Env, job: JobName) =>

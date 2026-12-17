@@ -5,11 +5,15 @@
   import Button from '../../ui/Button.svelte';
   import EmptyState from '../../ui/EmptyState.svelte';
   import SearchField from '../../ui/SearchField.svelte';
+  import { formatUntil, isUnlimited } from '../adders/periods';
   import { auth } from '../auth/auth.store.svelte';
   import { scanner } from '../scan/scanner.svelte';
   import BookGrid from './BookGrid.svelte';
   import FilterBar from './FilterBar.svelte';
   import { catalog } from './catalog.store.svelte';
+
+  /** Set for librarians only. */
+  const until = $derived(auth.user?.addUntil);
 </script>
 
 <div class="page">
@@ -18,6 +22,7 @@
       <Button variant="secondary" onclick={() => (scanner.open = true)}>＋ {ro.catalog.scanNew}</Button>
       <Button variant="ghost" onclick={() => navigate('/add')}>{ro.form.noBarcode}</Button>
     </div>
+    {#if until && !isUnlimited(until)}<p class="count">{ro.adders.youMay(formatUntil(until))}</p>{/if}
   {/if}
   <SearchField bind:value={catalog.query} placeholder={ro.catalog.searchPlaceholder} />
   <FilterBar />

@@ -4,6 +4,7 @@ import { createAirtable } from './airtable/client';
 import type { AppEnv, Env } from './env';
 import { corsHeaders, rejectUnknownOrigin } from './middleware/cors';
 import { handleError } from './middleware/errors';
+import { adderRoutes } from './routes/adders';
 import { adminRoutes } from './routes/admin';
 import { authRoutes } from './routes/auth';
 import { bookRoutes } from './routes/books';
@@ -37,7 +38,8 @@ export const app = new Hono<AppEnv>()
   .route('/img', imageServeRoutes)
   .route('/isbn', isbnRoutes)
   .route('/usage', usageRoutes)
-  .route('/admin', adminRoutes);
+  .route('/admin', adminRoutes)
+  .route('/adders', adderRoutes);
 
 /** Daily cron: refresh catalog and users, then email the report if a period has ended. */
 async function runDaily(env: Env): Promise<void> {

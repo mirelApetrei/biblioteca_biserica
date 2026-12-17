@@ -7,13 +7,20 @@ const KEY = 'librarie.session';
 class AuthStore {
   token = $state<string | null>(null);
   user = $state<SessionUser | null>(null);
+  /** Moves forward with tick(), so a permission that ends disappears from the screen. */
+  private now = $state(Date.now());
 
   get isAdmin(): boolean {
     return this.user !== null && canManage(this.user.role);
   }
 
+  /** May add books right now (librarians: only while the admin allows it). */
   get canAdd(): boolean {
-    return this.user !== null && canAdd(this.user.role);
+    return this.user !== null && canAdd(this.user, this.now);
+  }
+
+  tick(): void {
+    this.now = Date.now();
   }
 
   get canSell(): boolean {
@@ -30,7 +37,7 @@ class AuthStore {
     }
   }
 
-  /** Picks up a changed name or role. Offline or on errors the saved one stays. */
+  /** Picks up a changed name, role or permission to add books. Offline or on errors the saved one stays. */
   async refresh(): Promise<void> {
     const token = this.token;
     if (!token) return;
@@ -50,10 +57,11 @@ class AuthStore {
     localStorage.removeItem(KEY);
   }
 
-  private save({ token, email, name, role }: LoginResponse): void {
+  private save({ token, email, name, role, addUntil = null }: LoginResponse): void {
     this.token = token;
-    this.user = { email, name, role };
-    localStorage.setItem(KEY, JSON.stringify({ token, email, name, role }));
+    this.user = { email, name, role, addUntil };
+    this.tick();
+    localStorage.setItem(KEY, JSON.stringify({ token, ...this.user }));
   }
 }
 

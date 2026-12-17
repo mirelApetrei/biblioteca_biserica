@@ -1,11 +1,12 @@
 // Tests for the offline sale queue: idempotency, undo, and exactly-once delivery.
 import type { MovementInput, MovementResult } from '@librarie/shared';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { NetworkError } from '../api/http';
+import { ApiError, NetworkError } from '../api/http';
 import { db } from '../db/db';
 import { enqueue } from '../db/outbox.repo';
+import { queueNewBook } from './book.service';
 import { makeBook } from './fixtures';
-import { type FlushDeps, flushOutbox } from './outbox.service';
+import { discardClosed, type FlushDeps, flushOutbox, reopenClosed } from './outbox.service';
 import { recordMovement, recordSale, undoMovement, undoSale } from './sale.service';
 
 const T0 = 1_800_000_000_000;
@@ -105,5 +106,41 @@ describe('outbox', () => {
     expect(second.sent).toBe(5);
     expect(await db.outbox.count()).toBe(0);
     expect(server.applied.size).toBe(5);
+  });
+
+  it('keeps books and copies on the phone while adding is closed, then sends them', async () => {
+    await recordMovement(book, { type: 'Sale', quantity: 1, payment: 'Numerar' }, T0);
+    await recordMovement(book, { type: 'Restock', quantity: 5 }, T0);
+    const { id: _id, code: _code, active: _active, modifiedAt: _at, ...fields } = book;
+    const clientRequestId = crypto.randomUUID();
+    await queueNewBook({ ...fields, title: 'Nouă', clientRequestId }, T0);
+    const server = fakeServer();
+    const later = T0 + 10_000;
+    const closed: FlushDeps = {
+      now: () => later,
+      sendBooks: async () => {
+        throw new ApiError(403, 'add_closed');
+      },
+      sendMovements: async (list) =>
+        list.map((m) => ({
+          clientRequestId: m.clientRequestId,
+          ...(m.type === 'Restock'
+            ? { status: 'rejected' as const, stock: null, reason: 'add_closed' }
+            : { status: 'applied' as const, stock: 9 }),
+        })),
+    };
+    expect(await flushOutbox(closed)).toEqual({ sent: 1, failed: 0, stopped: false });
+    expect((await db.outbox.toArray()).map((i) => i.status)).toEqual(['closed', 'closed']);
+    expect((await db.books.get(book.id))?.stock).toBe(9);
+
+    await reopenClosed();
+    expect((await db.books.get(book.id))?.stock).toBe(14);
+    await flushOutbox(server.deps(later));
+    expect(server.applied.size).toBe(1); // the copies; the fake server ignores books
+
+    await flushOutbox(closed);
+    await discardClosed();
+    expect(await db.outbox.count()).toBe(0);
+    expect(await db.books.count()).toBe(1);
   });
 });

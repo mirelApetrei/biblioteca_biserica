@@ -1,5 +1,5 @@
 // End-to-end tests of the HTTP layer through Hono's app.request().
-import type { SessionUser } from '@librarie/shared';
+import type { Adder, SessionUser } from '@librarie/shared';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { app } from '../src';
 import type { Env } from '../src/env';
@@ -146,6 +146,14 @@ describe('login by email', () => {
   });
 });
 
+/** The admin lets Ana add books until a moment (null = no longer). */
+async function allowStaff(env: Env, adminToken: string, until: string | null) {
+  const res = await call(env, 'POST', '/adders', { emails: [STAFF], until }, adminToken);
+  expect(res.status).toBe(200);
+  return (await res.json()) as { adders: Adder[] };
+}
+const inOneHour = () => new Date(Date.now() + 3.6e6).toISOString();
+
 describe('permissions', () => {
   const movement = (type: string) => ({
     movements: [
@@ -172,7 +180,7 @@ describe('permissions', () => {
     expect((await call(env, 'POST', '/movements', movement('Sale'), token)).status).toBe(403);
   });
 
-  it('lets librarians sell and add copies, but not correct', async () => {
+  it('lets librarians sell, but not correct; copies only when allowed', async () => {
     const env = await makeEnv();
     await env.KV.put(
       'snapshot:v1',
@@ -180,7 +188,17 @@ describe('permissions', () => {
     );
     const { token } = await login(env, STAFF);
     expect((await call(env, 'POST', '/movements', movement('Sale'), token)).status).toBe(200);
-    expect((await call(env, 'POST', '/movements', movement('Restock'), token)).status).toBe(200);
+    const both = {
+      movements: [...movement('Restock').movements, ...movement('Sale').movements],
+    };
+    const reasons = async () => {
+      const res = await call(env, 'POST', '/movements', both, token);
+      const { results } = (await res.json()) as { results: { reason?: string }[] };
+      return results.map((r) => r.reason);
+    };
+    expect(await reasons()).toEqual(['add_closed', 'unknown_book']);
+    await allowStaff(env, (await login(env, ADMIN)).token, inOneHour());
+    expect(await reasons()).toEqual(['unknown_book', 'unknown_book']);
     expect((await call(env, 'POST', '/movements', movement('Adjustment'), token)).status).toBe(403);
   });
 
@@ -205,20 +223,56 @@ describe('permissions', () => {
     expect((await call(env, 'GET', '/usage', undefined, token)).status).toBe(200);
   });
 
-  it('lets librarians add books and photos, but not the viewer', async () => {
+  it('lets librarians add books only while the admin allows it, the viewer never', async () => {
     const env = await makeEnv();
     const routes: [string, string][] = [
       ['POST', '/books'],
-      ['POST', '/images'],
       ['GET', '/isbn/not-a-code'],
     ];
     const viewer = await login(env, VIEWER);
     const staff = await login(env, STAFF);
-    for (const [method, path] of routes) {
-      const body = method === 'GET' ? undefined : {};
-      expect((await call(env, method, path, body, viewer.token)).status, path).toBe(403);
-      expect([400, 415]).toContain((await call(env, method, path, body, staff.token)).status);
+    const admin = await login(env, ADMIN);
+    const statuses = (token: string) =>
+      Promise.all(
+        routes.map(async ([method, path]) => {
+          const body = method === 'GET' ? undefined : {};
+          return (await call(env, method, path, body, token)).status;
+        }),
+      );
+    expect(await statuses(staff.token)).toEqual([403, 403]);
+    expect((await allowStaff(env, admin.token, inOneHour())).adders).toMatchObject([
+      { name: 'Ana', email: STAFF },
+    ]);
+    expect(await statuses(staff.token)).toEqual([400, 400]); // allowed in, but the data is wrong
+    expect(await statuses(viewer.token)).toEqual([403, 403]);
+
+    const me = await call(env, 'GET', '/auth/me', undefined, staff.token);
+    expect(Date.parse(((await me.json()) as SessionUser).addUntil ?? '')).toBeGreaterThan(
+      Date.now(),
+    );
+    const notices = await call(env, 'POST', '/sales/notices', undefined, staff.token);
+    expect(((await notices.json()) as { notices: unknown[] }).notices).toHaveLength(1);
+
+    await allowStaff(env, admin.token, null);
+    expect(await statuses(staff.token)).toEqual([403, 403]);
+    await allowStaff(env, admin.token, new Date(Date.now() - 1000).toISOString()); // already over
+    expect(await statuses(staff.token)).toEqual([403, 403]);
+  });
+
+  it('lets nobody but the admin give permission, and only to librarians', async () => {
+    const env = await makeEnv();
+    const until = inOneHour();
+    let viewerToken = '';
+    for (const email of [STAFF, VIEWER]) {
+      const { token } = await login(env, email);
+      if (email === VIEWER) viewerToken = token;
+      const body = { emails: [email], until };
+      expect((await call(env, 'POST', '/adders', body, token)).status).toBe(403);
+      expect((await call(env, 'GET', '/adders', undefined, token)).status).toBe(403);
     }
+    const { token } = await login(env, ADMIN);
+    await call(env, 'POST', '/adders', { emails: [VIEWER], until }, token);
+    expect((await call(env, 'POST', '/books', {}, viewerToken)).status).toBe(403);
   });
 
   it('lets only the admin confirm sales, and each librarian see only their own', async () => {

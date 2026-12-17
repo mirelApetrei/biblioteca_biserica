@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
   import { type Book, findDuplicates } from '@librarie/shared';
   import { ApiError } from '../../api/http';
   import { navigate, route } from '../../app/router.svelte';
@@ -10,6 +11,7 @@
   import { resolveIsbn } from '../../services/isbn.service';
   import { recordMovement } from '../../services/sale.service';
   import Button from '../../ui/Button.svelte';
+  import EmptyState from '../../ui/EmptyState.svelte';
   import Spinner from '../../ui/Spinner.svelte';
   import { showToast } from '../../ui/toast.store.svelte';
   import { auth } from '../auth/auth.store.svelte';
@@ -33,6 +35,8 @@
   let conflict = $state(false);
   let baseModifiedAt = $state<string | undefined>();
   let initialized = false;
+  // Checked once: a permission that ends while typing must not throw the form away.
+  const closed = untrack(() => !auth.canAdd);
 
   // "Already in the catalog?" question: after a scan, or before saving a new book.
   let matches = $state<Book[]>([]);
@@ -42,7 +46,7 @@
   let confirmedDifferent = false;
 
   $effect(() => {
-    if (initialized) return;
+    if (initialized || closed) return;
     if (editing) {
       if (!source) return;
       initialized = true;
@@ -157,6 +161,9 @@
   const save = () => (editing ? saveEdit(false) : saveNew());
 </script>
 
+{#if closed}
+  <EmptyState title={ro.adders.closedTitle} hint={ro.adders.closedHint} />
+{:else}
 <div class="page">
   <h1>{editing ? ro.form.editTitle : ro.form.newTitle}</h1>
   {#if notice}<p class="notice">{notice}{#if notice === ro.form.lookingUp} <Spinner />{/if}</p>{/if}
@@ -167,6 +174,7 @@
   <BookForm bind:form bind:photos {errors} categories={catalog.categories} showStock={!editing} {busy} onsubmit={save} />
   <DuplicateSheet open={askOpen} {matches} {busy} canLower={auth.isAdmin} onsame={changeCount} ondifferent={different} onclose={() => (askOpen = false)} />
 </div>
+{/if}
 
 <style>
   .page {

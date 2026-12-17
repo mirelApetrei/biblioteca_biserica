@@ -2,7 +2,7 @@
 import { liveQuery } from 'dexie';
 import { db } from '../../db/db';
 import { syncCatalog } from '../../services/catalog.service';
-import { flushOutbox } from '../../services/outbox.service';
+import { flushOutbox, reopenClosed } from '../../services/outbox.service';
 import { auth } from '../auth/auth.store.svelte';
 import { review } from '../review/review.store.svelte';
 
@@ -10,6 +10,8 @@ class SyncStore {
   online = $state(navigator.onLine);
   pending = $state(0);
   failed = $state(0);
+  /** Books and copies kept on the phone until the admin allows adding again. */
+  closed = $state(0);
   syncing = $state(false);
 
   /** Starts listeners. Call once after login. */
@@ -17,6 +19,7 @@ class SyncStore {
     liveQuery(() => db.outbox.toArray()).subscribe((items) => {
       this.pending = items.filter((i) => i.status === 'pending').length;
       this.failed = items.filter((i) => i.status === 'failed').length;
+      this.closed = items.filter((i) => i.status === 'closed').length;
     });
     const trigger = () => void this.syncNow();
     window.addEventListener('online', () => {
@@ -29,6 +32,7 @@ class SyncStore {
       'visibilitychange',
       () => document.visibilityState === 'visible' && trigger(),
     );
+    setInterval(() => auth.tick(), 30_000);
     trigger();
   }
 
@@ -37,6 +41,8 @@ class SyncStore {
     if (this.syncing || !auth.token || !navigator.onLine) return;
     this.syncing = true;
     try {
+      await auth.refresh();
+      if (auth.canAdd) await reopenClosed();
       const outcome = await flushOutbox();
       if (!outcome.stopped) await syncCatalog();
       await review.refresh();

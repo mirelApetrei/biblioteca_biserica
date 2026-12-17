@@ -29,7 +29,7 @@ export interface Notice {
 /** A total per currency. */
 export type Money = Partial<Record<Currency, number>>;
 
-/** admin = full access, staff = librarian (read, sell, add books), viewer = read only. */
+/** admin = full access, staff = librarian (read, sell; add books when allowed), viewer = read only. */
 export const ROLES = ['admin', 'staff', 'viewer'] as const;
 export type Role = (typeof ROLES)[number];
 export type StockStatus = 'ok' | 'low' | 'out';
@@ -108,6 +108,15 @@ export interface SessionUser {
   email: string;
   name: string;
   role: Role;
+  /** Librarians: may add books until this moment (ISO time). Missing or past = may not. */
+  addUntil?: string | null;
+}
+
+/** A librarian and their permission to add books, as the admin sees it. */
+export interface Adder {
+  email: string;
+  name: string;
+  addUntil: string | null;
 }
 
 export interface LoginResponse extends SessionUser {

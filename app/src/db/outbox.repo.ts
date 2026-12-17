@@ -45,6 +45,11 @@ export async function markFailed(ids: string[], error: string): Promise<void> {
     });
 }
 
+/** Moves items between "to be sent" and "kept until adding is allowed". */
+export async function setStatus(ids: string[], status: 'pending' | 'closed'): Promise<void> {
+  await db.outbox.where('id').anyOf(ids).modify({ status });
+}
+
 /** Points queued movements at the real book id once a temporary book is created. */
 export async function remapBookId(tempId: string, realId: string): Promise<void> {
   await db.outbox

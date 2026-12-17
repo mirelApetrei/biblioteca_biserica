@@ -4,7 +4,16 @@
 
 type Storage = Pick<DurableObjectStorage, 'get' | 'put' | 'delete' | 'list'>;
 
-const OWNED = ['snapshot:', 'movements:', 'sales:', 'notices:', 'idem:', 'usage:', 'report:'];
+const OWNED = [
+  'snapshot:',
+  'movements:',
+  'sales:',
+  'notices:',
+  'idem:',
+  'usage:',
+  'report:',
+  'adders:',
+];
 /** Storage accepts at most 2 MB per entry; a big catalog is split well below that. */
 const PART = 400_000;
 

@@ -4,7 +4,7 @@
   import { fetchUsage, refreshFromAirtable } from '../../api/ops.api';
   import { navigate } from '../../app/router.svelte';
   import { ro } from '../../i18n/ro';
-  import { discardFailed } from '../../services/outbox.service';
+  import { discardClosed, discardFailed } from '../../services/outbox.service';
   import Button from '../../ui/Button.svelte';
   import Card from '../../ui/Card.svelte';
   import { showToast } from '../../ui/toast.store.svelte';
@@ -29,6 +29,10 @@
     } catch {
       showToast(ro.common.error);
     }
+  }
+
+  async function dropClosed() {
+    if (window.confirm(ro.adders.dropAsk)) await discardClosed();
   }
 
   async function discard() {
@@ -56,10 +60,17 @@
       <Button variant="danger" onclick={discard}>{ro.settings.discardFailed}</Button>
     </Card>
   {/if}
+  {#if sync.closed > 0}
+    <Card>
+      <p>{ro.adders.waiting(sync.closed)}</p>
+      <Button variant="danger" onclick={dropClosed}>{ro.settings.discardFailed}</Button>
+    </Card>
+  {/if}
   {#if auth.isAdmin}
     <Button full onclick={() => navigate('/confirm')}>{ro.review.title}</Button>
     <Button variant="secondary" full onclick={() => navigate('/history')}>{ro.review.historyTitle}</Button>
     <Button variant="secondary" full onclick={() => navigate('/report')}>{ro.settings.report}</Button>
+    <Button variant="secondary" full onclick={() => navigate('/adders')}>{ro.adders.title}</Button>
     <ExportBooks />
     <Button variant="secondary" full onclick={refresh}>{ro.settings.refreshAirtable}</Button>
   {/if}

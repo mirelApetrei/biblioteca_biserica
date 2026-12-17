@@ -18,8 +18,9 @@ export interface OutboxItem {
   /** Not sent before this time (gives the undo window). */
   releaseAt: number;
   attempts: number;
-  /** conflict = somebody else added the same thing first; the person must choose. */
-  status: 'pending' | 'failed' | 'conflict';
+  /** conflict = somebody else added the same thing first; the person must choose.
+   * closed = the admin stopped adding books; sent once it is allowed again. */
+  status: 'pending' | 'failed' | 'conflict' | 'closed';
   error?: string;
   conflict?: { existing?: Book; other?: RecentRestock };
 }

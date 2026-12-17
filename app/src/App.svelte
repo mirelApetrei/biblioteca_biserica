@@ -1,7 +1,9 @@
 <!-- App shell: top bar, page outlet, bottom tab navigation, toasts and the scanner overlay. -->
 <script lang="ts">
+  import { untrack } from 'svelte';
   import { route } from './app/router.svelte';
   import { ro } from './i18n/ro';
+  import AddersPage from './features/adders/AddersPage.svelte';
   import BookDetailPage from './features/book/BookDetailPage.svelte';
   import BookFormPage from './features/book-edit/BookFormPage.svelte';
   import CatalogPage from './features/catalog/CatalogPage.svelte';
@@ -30,15 +32,19 @@
       started = true;
       catalog.start();
       sync.start();
-      void auth.refresh();
     }
   });
 
   // A different person signed in on this phone: forget the previous one's waiting sales, load theirs.
+  const email = $derived(auth.user?.email);
   $effect(() => {
-    const email = auth.user?.email;
-    review.reset();
-    if (email) void review.refresh();
+    const signedIn = email !== undefined;
+    untrack(() => {
+      review.reset();
+      if (!signedIn) return;
+      void auth.refresh();
+      void review.refresh();
+    });
   });
 
   const tabs = $derived([
@@ -60,14 +66,15 @@
     </div>
   </header>
   <PendingBanner />
-  {#if auth.canAdd}<ConflictCenter />{/if}
+  {#if auth.canSell}<ConflictCenter />{/if}
   <main>
     {#if route.name === 'book'}<BookDetailPage />
     {:else if auth.canSell && route.name === 'sell'}<SellPage />
     {:else if auth.isAdmin && route.name === 'report'}<ReportPage />
     {:else if auth.canSell && route.name === 'confirm'}<ConfirmPage />
     {:else if auth.isAdmin && route.name === 'history'}<HistoryPage />
-    {:else if (route.name === 'bookNew' && auth.canAdd) || (route.name === 'bookEdit' && auth.isAdmin)}<BookFormPage />
+    {:else if auth.isAdmin && route.name === 'adders'}<AddersPage />
+    {:else if (route.name === 'bookNew' && auth.canSell) || (route.name === 'bookEdit' && auth.isAdmin)}<BookFormPage />
     {:else if route.name === 'inventory'}<InventoryPage />
     {:else if route.name === 'settings'}<SettingsPage />
     {:else}<CatalogPage />{/if}

@@ -98,6 +98,30 @@ export const ro = {
       separate: 'Cartea a fost păstrată separat.',
     },
   },
+  adders: {
+    title: 'Cine poate adăuga cărți',
+    hint: 'Bibliotecarii pot vinde oricând. Cărți noi și exemplare pot adăuga doar cât le dai voie aici.',
+    periods: { today: 'Până diseară', week: '7 zile', always: 'Până închid eu' },
+    isClosed: 'Nu poate adăuga cărți.',
+    openUntil: (until: string) => `Poate adăuga cărți până ${until}.`,
+    openAlways: 'Poate adăuga cărți până închizi tu.',
+    close: 'Închide accesul',
+    closeAll: 'Închide accesul pentru toți',
+    everyone: 'Toți bibliotecarii',
+    opened: 'Accesul este deschis.',
+    closed: 'Accesul este închis.',
+    none: 'Niciun bibliotecar încă.',
+    noneHint:
+      'Adaugă-i în Airtable, în tabela Users, apoi apasă în Setări „Reîmprospătează din Airtable”.',
+    newPeople:
+      'Lipsește cineva? Adaugă-l în Airtable, în tabela Users, apoi apasă în Setări „Reîmprospătează din Airtable”.',
+    youMay: (until: string) => `Poți adăuga cărți până ${until}.`,
+    closedTitle: 'Adăugarea cărților este închisă',
+    closedHint: 'Cere-i administratorului să îți dea voie.',
+    waiting: (n: number) =>
+      `${n === 1 ? '1 adăugare așteaptă' : `${n} adăugări așteaptă`} în telefon. Se trimit singure când administratorul îți dă voie din nou.`,
+    dropAsk: 'Renunți la cărțile și exemplarele netrimise? Nu se poate anula.',
+  },
   remove: {
     button: 'Șterge cartea de tot',
     title: 'Ștergi cartea de tot?',

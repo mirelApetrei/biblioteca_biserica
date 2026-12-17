@@ -103,6 +103,12 @@ export const MovementsBodySchema = v.object({
 
 const EmailSchema = v.pipe(text(200), v.toLowerCase(), v.email());
 
+/** POST /adders: let these librarians add books until a moment, or (null) no longer. */
+export const SetAddersSchema = v.object({
+  emails: v.pipe(v.array(EmailSchema), v.minLength(1), v.maxLength(100)),
+  until: v.nullable(v.pipe(v.string(), v.isoTimestamp())),
+});
+
 /** POST /auth/request-code */
 export const RequestCodeSchema = v.object({ email: EmailSchema });
 

@@ -41,6 +41,10 @@ async function firstLoad(kv: KVNamespace, api: AirtableApi): Promise<SessionUser
   }
 }
 
+/** Everyone on the list (as last read from Airtable). */
+export const listUsers = async (kv: KVNamespace): Promise<SessionUser[]> =>
+  (await kv.get<SessionUser[]>(KEY, 'json')) ?? [];
+
 /** Finds an allowed user. ADMIN_EMAIL always works, so a bad table cannot lock the admin out. */
 export async function findUser(
   env: Env,
