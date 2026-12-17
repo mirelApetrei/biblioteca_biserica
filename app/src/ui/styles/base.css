@@ -40,6 +40,14 @@ textarea {
   color: inherit;
 }
 
+/* Safari gives fields a wide natural size (large text, letter spacing): never past the screen. */
+input,
+select,
+textarea {
+  min-width: 0;
+  max-width: 100%;
+}
+
 button {
   cursor: pointer;
 }

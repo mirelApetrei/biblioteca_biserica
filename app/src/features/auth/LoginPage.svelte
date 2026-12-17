@@ -123,6 +123,7 @@
   }
   .sub {
     margin: 0;
+    overflow-wrap: anywhere; /* long email addresses */
     color: var(--color-muted);
   }
   form {
@@ -135,6 +136,7 @@
     font-weight: 600;
   }
   input {
+    width: 100%;
     min-height: var(--tap);
     padding: 0 var(--space-3);
     border: 2px solid var(--color-border);
