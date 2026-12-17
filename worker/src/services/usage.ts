@@ -1,4 +1,4 @@
-// Counts Airtable API calls per month in KV so we never exceed the free-plan limit.
+// Counts Airtable API calls per month in KV so we never exceed the limit of the Airtable plan.
 import type { UsageInfo } from '@librarie/shared';
 import type { Env } from '../env';
 import { AppError } from '../lib/errors';

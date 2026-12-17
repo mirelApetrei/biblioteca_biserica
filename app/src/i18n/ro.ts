@@ -290,7 +290,8 @@ export const ro = {
     user: 'Utilizator',
     roles: { admin: 'Administrator', staff: 'Bibliotecar', viewer: 'Doar citire' },
     usage: 'Apeluri Airtable',
-    usageValue: (used: number, limit: number) => `${used} / ${limit} apeluri luna aceasta`,
+    usageValue: (used: number, limit: number) =>
+      `${used.toLocaleString('ro-RO')} din ${limit.toLocaleString('ro-RO')} de apeluri luna aceasta`,
     usageWarn: 'Te apropii de limita lunară. Evită reîmprospătările inutile.',
     refreshAirtable: 'Reîmprospătează din Airtable',
     refreshed: 'Catalog reîmprospătat.',

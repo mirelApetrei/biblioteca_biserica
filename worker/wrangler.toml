@@ -11,7 +11,8 @@ ALLOWED_ORIGINS = "https://mirelapetrei.github.io"
 PUBLIC_BASE_URL = "https://librarie-api.biblioteca-biserica.workers.dev"
 # Sent in the User-Agent header to Open Library, as they ask.
 CONTACT_EMAIL = "myrel1987@icloud.com"
-MONTHLY_CALL_LIMIT = "1000"
+# Airtable Team plan: 100,000 API calls per month (the Free plan allows 1,000).
+MONTHLY_CALL_LIMIT = "100000"
 # "r2" or "kv": where cover images are stored.
 IMAGE_STORE = "kv"
 # Monday on which the first two-week report period starts.
