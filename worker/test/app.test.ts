@@ -102,6 +102,39 @@ describe('worker app', () => {
   it('requires a token for protected routes', async () => {
     expect((await call(await makeEnv(), 'GET', '/catalog')).status).toBe(401);
   });
+
+  it('shows visitors the visible books without any private field', async () => {
+    const env = await makeEnv();
+    expect((await call(env, 'GET', '/public/catalog')).status).toBe(503);
+    const book = { title: 'Pace', authors: ['A'], price: 5, currency: 'EUR', categoryId: 'c1' };
+    const secret = {
+      addedBy: 'Ana',
+      location: 'R1',
+      code: 'INT-1',
+      lowStockAt: 1,
+      modifiedAt: 'x',
+    };
+    const snapshot = {
+      version: 'v',
+      generatedAt: 'x',
+      books: [
+        { ...book, ...secret, id: 'rec1', stock: -2, active: true },
+        { ...book, ...secret, id: 'rec2', stock: 3, active: false },
+      ],
+      categories: [
+        { id: 'c1', name: 'Biblii', color: '', sortOrder: 1 },
+        { id: 'c2', name: 'Goală', color: '', sortOrder: 2 },
+      ],
+    };
+    await env.KV.put('snapshot:v1', JSON.stringify(snapshot));
+    const res = await call(env, 'GET', '/public/catalog');
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({
+      books: [{ ...book, id: 'rec1', stock: 0 }],
+      categories: [snapshot.categories[0]],
+    });
+    expect((await call(env, 'POST', '/public/catalog', {})).status).toBe(404);
+  });
 });
 
 describe('login by email', () => {

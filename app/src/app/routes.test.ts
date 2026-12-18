@@ -16,6 +16,14 @@ describe('matchRoute', () => {
     });
   });
 
+  it('keeps the address printed in the QR code', () => {
+    expect(matchRoute('#/carti').name).toBe('guest');
+    expect(matchRoute('#/carti/recABC')).toMatchObject({
+      name: 'guestBook',
+      params: { id: 'recABC' },
+    });
+  });
+
   it('reports unknown paths', () => {
     expect(matchRoute('#/nope').name).toBe('notFound');
   });

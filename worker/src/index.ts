@@ -13,6 +13,7 @@ import { healthRoutes } from './routes/health';
 import { imageServeRoutes, imageUploadRoutes } from './routes/images';
 import { isbnRoutes } from './routes/isbn';
 import { movementRoutes } from './routes/movements';
+import { publicRoutes } from './routes/public';
 import { saleRoutes } from './routes/sales';
 import { usageRoutes } from './routes/usage';
 import { LoginGate } from './services/login-gate';
@@ -31,6 +32,7 @@ export const app = new Hono<AppEnv>()
   .route('/health', healthRoutes)
   .route('/auth', authRoutes)
   .route('/catalog', catalogRoutes)
+  .route('/public', publicRoutes)
   .route('/books', bookRoutes)
   .route('/movements', movementRoutes)
   .route('/sales', saleRoutes)

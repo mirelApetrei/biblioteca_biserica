@@ -200,3 +200,32 @@ export interface SalesReport {
 
 export const REPORT_PERIODS = ['current', 'previous'] as const;
 export type ReportPeriod = (typeof REPORT_PERIODS)[number];
+
+/** What anyone with the QR code may see of a book. Nothing about staff, codes or shelves. */
+export type PublicBook = Pick<
+  Book,
+  | 'id'
+  | 'title'
+  | 'subtitle'
+  | 'authors'
+  | 'isbn'
+  | 'publisher'
+  | 'year'
+  | 'language'
+  | 'pages'
+  | 'categoryId'
+  | 'description'
+  | 'price'
+  | 'currency'
+  | 'stock'
+  | 'coverFrontUrl'
+  | 'coverBackUrl'
+  | 'inside1Url'
+  | 'inside2Url'
+>;
+
+/** Served by GET /public/catalog, without login. */
+export interface PublicCatalog {
+  books: PublicBook[];
+  categories: Category[];
+}

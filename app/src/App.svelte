@@ -10,6 +10,8 @@
   import { catalog } from './features/catalog/catalog.store.svelte';
   import { auth } from './features/auth/auth.store.svelte';
   import LoginPage from './features/auth/LoginPage.svelte';
+  import GuestPage from './features/guest/GuestPage.svelte';
+  import QrPage from './features/guest/QrPage.svelte';
   import InventoryPage from './features/inventory/InventoryPage.svelte';
   import ConflictCenter from './features/conflict/ConflictCenter.svelte';
   import { handleIsbn, scanner } from './features/scan/scanner.svelte';
@@ -55,7 +57,9 @@
   ]);
 </script>
 
-{#if !auth.user}
+{#if route.name === 'guest' || route.name === 'guestBook'}
+  <GuestPage />
+{:else if !auth.user}
   <LoginPage />
 {:else}
   <header class="top">
@@ -76,6 +80,7 @@
     {:else if auth.isAdmin && route.name === 'adders'}<AddersPage />
     {:else if (route.name === 'bookNew' && auth.canSell) || (route.name === 'bookEdit' && auth.isAdmin)}<BookFormPage />
     {:else if route.name === 'inventory'}<InventoryPage />
+    {:else if route.name === 'qr'}<QrPage />
     {:else if route.name === 'settings'}<SettingsPage />
     {:else}<CatalogPage />{/if}
   </main>

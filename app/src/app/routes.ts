@@ -12,6 +12,9 @@ export type RouteName =
   | 'confirm'
   | 'history'
   | 'adders'
+  | 'qr'
+  | 'guest'
+  | 'guestBook'
   | 'notFound';
 
 export interface RouteMatch {
@@ -32,6 +35,10 @@ const TABLE: { name: RouteName; pattern: RegExp; keys: string[] }[] = [
   { name: 'confirm', pattern: /^\/confirm$/, keys: [] },
   { name: 'history', pattern: /^\/history$/, keys: [] },
   { name: 'adders', pattern: /^\/adders$/, keys: [] },
+  { name: 'qr', pattern: /^\/qr$/, keys: [] },
+  // For church members, without login. The printed QR code points to #/carti: never change it.
+  { name: 'guest', pattern: /^\/carti$/, keys: [] },
+  { name: 'guestBook', pattern: /^\/carti\/([^/]+)$/, keys: ['id'] },
 ];
 
 /** Matches a location hash (with or without "#") to a route. Empty hash means the catalog. */

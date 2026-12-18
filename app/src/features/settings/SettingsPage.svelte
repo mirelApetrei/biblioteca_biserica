@@ -74,6 +74,7 @@
     <ExportBooks />
     <Button variant="secondary" full onclick={refresh}>{ro.settings.refreshAirtable}</Button>
   {/if}
+  <Button variant="secondary" full onclick={() => navigate('/qr')}>{ro.guest.qrTitle}</Button>
   <InstallGuide />
   <Button variant="danger" full onclick={() => auth.logout()}>{ro.settings.logout}</Button>
 </div>

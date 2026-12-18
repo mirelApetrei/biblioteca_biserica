@@ -15,9 +15,12 @@ theme.start();
 auth.restore();
 startRouter();
 startTapFeedback();
-registerSW({ immediate: true });
-// Ask the browser not to evict our local data under storage pressure.
-void navigator.storage?.persist?.();
+// Visitors with the QR code only look at the books: nothing is installed on their phone.
+if (!location.hash.startsWith('#/carti')) {
+  registerSW({ immediate: true });
+  // Ask the browser not to evict our local data under storage pressure.
+  void navigator.storage?.persist?.();
+}
 
 const target = document.getElementById('app');
 if (!target) throw new Error('Missing #app element');
